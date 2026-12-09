@@ -59,6 +59,25 @@ nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab.on{color:var(--ink);border-color:var(--ink)}
 main{padding:24px max(5vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.eqwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.eqgrid{display:grid;grid-template-columns:repeat(5,60px);gap:6px;background:#14181d;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px #262d35}
+.eqc{width:60px;height:60px;border-radius:10px;background:#1d232a;border:1.5px solid #2e3741;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;color:#5f6a75;font-size:10px;line-height:1.15;text-align:center}
+.eqc img{width:40px;height:40px;object-fit:contain}
+.eqc.empty{background:transparent;border-style:dashed;border-color:#262d35;cursor:default}
+.eqc.blank{visibility:hidden}
+.eqc .sf{position:absolute;right:4px;bottom:2px;font-size:10px;font-weight:800;color:#e9cf7c;font-variant-numeric:tabular-nums}
+.eqc.on{outline:2px solid #c9d6de;outline-offset:2px}
+.eqc.gL{border-color:#6aa85a}.eqc.gU{border-color:#c4a13a}.eqc.gE{border-color:#8a70c4}.eqc.gR{border-color:#5b8fc4}
+.eqd .top2{display:flex;gap:14px;align-items:center}
+.eqd .big{width:64px;height:64px;border-radius:12px;background:#14181d;display:grid;place-items:center;flex:none}
+.eqd .big img{width:44px;height:44px;object-fit:contain}
+.eqd h3{margin:0;font-size:18px}.eqd .sub2{color:var(--muted);font-size:13px}
+.eqd .stars{color:#c49a2a;font-weight:800;font-size:14px}
+.opt{border-top:1px solid var(--line);padding-top:10px}.opt b{font-size:13px}.opt ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.gt-레전드리{color:#4f9a3e}.gt-유니크{color:#b38a12}.gt-에픽{color:#7a5cc0}.gt-레어{color:#3f7fbf}
+.chipq{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.iic{width:24px;height:24px;object-fit:contain;flex:none}
+@media(max-width:600px){.eqwrap{grid-template-columns:1fr}.eqgrid{grid-template-columns:repeat(5,1fr);padding:10px}.eqc{width:auto;height:auto;aspect-ratio:1}.eqc img{width:34px;height:34px}}
 .bar.sub{margin:22px 0 8px}.bar.sub h3{margin:0;font-size:17px;font-weight:800}.bar.sub span{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
 .bar h2{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -188,7 +207,7 @@ const WEEKLY=['자쿰 (카오스)','매그너스 (하드)','파풀라투스 (카
 const MONTHLY=['검은 마법사 (하드)'];
 const PLANS=[['아이템 사용',['경험치 쿠폰 사용','VIP 부스터 사용','사냥 전 성장의 비약·익스트림 골드 사용','소비 아이템 인벤토리 정리']],
  ['업그레이드 순서',['장비 세트 맞추기','주력 장비 스타포스 17성','무기·보조·엠블렘 잠재능력 레전드리','에디셔널 잠재능력','심볼 레벨업','유니온·링크 스킬 정리']]];
-const TABS=[['boss','주간/월간 보스','보스'],['plans','성장 계획','성장 계획'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
+const TABS=[['boss','주간/월간 보스','보스'],['plans','성장 계획','성장 계획'],['equip','장비','장비'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
 const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,prof:undefined,sched:undefined,equip:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
  :{id:rid(),name,daily:mk(DAILY),weekly:mk(WEEKLY),monthly:mk(MONTHLY),plans:PLANS.map(([n,s])=>({id:rid(),name:n,steps:s.map(t=>({id:rid(),t,done:false}))})),done:{daily:{},weekly:{},monthly:{}},keys:{}};
 
@@ -206,7 +225,7 @@ const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'
 
 let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
-if(!['boss','plans','sum','info'].includes(tab))tab='boss';
+if(!['boss','plans','equip','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
 function applyResets(){const k=keys();let changed=false;
@@ -266,7 +285,8 @@ async function loadProfile(c){if(!c.ocid)return;
   img:/^https:\/\//.test(b.character_image||'')?b.character_image:'',cp:cp?+cp.stat_value:0};
  save()}
 async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c.ocid});
- c.equip={at:Date.now(),items:(r.item_equipment||[]).map(x=>({slot:x.item_equipment_slot||x.item_equipment_part,name:x.item_name,sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||''}))};
+ const ic=u=>/^https:\/\//.test(u||'')?u:'';
+ c.equip={at:Date.now(),items:(r.item_equipment||[]).map(x=>({slot:x.item_equipment_slot||x.item_equipment_part,part:x.item_equipment_part||'',name:x.item_name,icon:ic(x.item_icon),sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||'',po:[x.potential_option_1,x.potential_option_2,x.potential_option_3],ao:[x.additional_potential_option_1,x.additional_potential_option_2,x.additional_potential_option_3],up:+x.scroll_upgrade||0,upl:+x.scroll_upgradeable_count||0,hammer:x.golden_hammer_flag||''}))};
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
@@ -284,6 +304,44 @@ const catOptions=k=>{const g={};CAT.forEach((x,i)=>{if(x.m!==(k==='monthly'))ret
 const UNIT={'분':1,'시간':60,'일':1440};
 const mins=it=>(+it.tv||0)*(UNIT[it.tu]||60);
 function fmtTime(m){m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return[d?d+'일':'',h?h+'시간':'',mm?mm+'분':''].filter(Boolean).join(' ')||'0분'}
+// ---- 장비창 ----
+const EQ_LAYOUT=['반지4','','모자','','엠블렘','반지3','펜던트2','얼굴장식','','뱃지','반지2','펜던트','눈장식','귀고리','훈장','반지1','무기','상의','어깨장식','보조무기','포켓 아이템','벨트','하의','장갑','망토','예비 특수 반지','','신발','기계 심장',''];
+const GCLS={'레전드리':'gL','유니크':'gU','에픽':'gE','레어':'gR'};
+let eqSel=null,todoPlan=null;
+function equipCell(x,slot){if(!slot)return`<span class="eqc blank"></span>`;
+ if(!x)return`<span class="eqc empty">${esc(slot)}</span>`;
+ return`<button class="eqc ${GCLS[x.pot]||''} ${eqSel===x.slot?'on':''}" data-act="eqSel" data-id="${esc(x.slot)}" title="${esc(x.slot)} · ${esc(x.name)}">${x.icon?`<img src="${esc(x.icon)}" alt="${esc(x.name)}" loading="lazy">`:esc(x.slot)}${x.sf?`<span class="sf">★${x.sf}</span>`:''}</button>`}
+function eqSuggest(x){const s=[];
+ if(x.sf!=null&&x.sf<25&&(x.sf>0||x.upl===0))s.push((x.sf<17?17:x.sf<22?22:x.sf+1)+'성 강화');
+ if(x.upl>0)s.push(`주문서 작 (남은 ${x.upl}회)`);
+ s.push(x.pot==='레전드리'?'잠재 옵션 재설정':'잠재 '+(x.pot?['레어','에픽','유니크','레전드리'][Math.min(3,['레어','에픽','유니크'].indexOf(x.pot)+1)]:'에픽')+' 등급업');
+ s.push(x.add==='레전드리'?'에디 옵션 재설정':'에디셔널 등급업');
+ s.push('교체 (다음 장비로)');return s}
+function equipTab(c){
+ let h=`<div class="bar"><h2>장비</h2>${c.ocid&&hasKey?`<button class="btn" data-act="equip" ${busy?'disabled':''}>장비 불러오기</button>`:''}</div>`;
+ if(!c.ocid||!hasKey)return h+`<section class="panel"><p class="note">캐릭터 정보 탭에서 API 키를 넣고 넥슨 계정 캐릭터를 연결하면 장착 장비를 볼 수 있어요.</p><div><button class="btn pri" data-act="tab" data-id="info">캐릭터 정보로 가기</button></div></section>`;
+ const items=(c.equip&&c.equip.items)||[];
+ if(!items.length)return h+`<p class="empty">${busy?'장비를 불러오는 중이에요…':'아직 장비를 불러오지 않았어요. 위의 "장비 불러오기"를 눌러 주세요.'}</p>`;
+ const by={};items.forEach(x=>by[x.slot]=x);
+ if(!eqSel||!by[eqSel])eqSel=(by['무기']||items[0]).slot;
+ const extra=items.filter(x=>!EQ_LAYOUT.includes(x.slot));
+ const x=by[eqSel];
+ h+=`<p class="note">장착 중인 장비예요. 아이템을 누르면 자세한 옵션을 보고, 성장 계획에 할 일로 넣을 수 있어요. 인벤토리는 넥슨 Open API에서 제공하지 않아 볼 수 없어요.</p>`;
+ h+=`<div class="eqwrap"><div><div class="eqgrid">${EQ_LAYOUT.map(s=>equipCell(s&&by[s],s)).join('')}${extra.map(e=>equipCell(e,e.slot)).join('')}</div><p class="note" style="margin-top:8px">${esc(ago(c.equip.at))} 불러옴 · 테두리 색은 잠재 등급</p></div>`;
+ const po=(x.po||[]).filter(Boolean),ao=(x.ao||[]).filter(Boolean);
+ const linked=[];for(const p of c.plans||[])for(const s of p.steps)if(s.item&&s.item.slot===x.slot&&s.item.n===x.name)linked.push([p,s]);
+ const plans=c.plans||[];if(!plans.find(p=>p.id===todoPlan))todoPlan=(plans.find(p=>/장비/.test(p.name))||plans[0]||{}).id||'__new';
+ h+=`<section class="panel eqd"><div class="top2"><div class="big">${x.icon?`<img src="${esc(x.icon)}" alt="">`:''}</div><div><h3>${esc(x.name)}</h3><div class="sub2">${esc(x.slot)}${x.part&&x.part!==x.slot?' · '+esc(x.part):''}</div>${x.sf?`<div class="stars">★ ${x.sf}성</div>`:''}</div></div>`;
+ if(x.up!=null||x.upl!=null)h+=`<div class="sub2">주문서 강화 +${+x.up||0}${x.upl?` · 남은 업그레이드 ${x.upl}회`:''}${x.hammer&&x.hammer!=='미적용'?' · 황금망치 적용':''}</div>`;
+ h+=`<div class="opt"><b class="gt-${esc(x.pot)}">잠재능력 ${esc(x.pot||'없음')}</b>${po.length?`<ul>${po.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`;
+ h+=`<div class="opt"><b class="gt-${esc(x.add)}">에디셔널 ${esc(x.add||'없음')}</b>${ao.length?`<ul>${ao.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`;
+ h+=`<div class="opt"><b>할 일에 추가</b><div class="btns" style="margin:8px 0">${eqSuggest(x).map(v=>`<button class="chipq" type="button" data-act="todoFill" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+  <form class="addf" id="todoForm" style="margin:0"><select class="field" name="pl" aria-label="넣을 성장 계획" style="flex:0 1 180px">${plans.map(p=>`<option value="${p.id}" ${p.id===todoPlan?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="__new" ${todoPlan==='__new'?'selected':''}>+ 새 목록: 장비 강화</option></select><input name="t" placeholder="할 일 (예: 22성 강화)" aria-label="할 일"><button class="btn pri">추가</button></form></div>`;
+ if(linked.length)h+=`<div class="opt"><b>이 장비에 걸린 할 일</b><ul>${linked.map(([p,s])=>`<li>${s.done?'<s>':''}${esc(s.t)}${s.done?'</s>':''} <small style="color:var(--muted)">· ${esc(p.name)}</small></li>`).join('')}</ul></div>`;
+ return h+`</section></div>`}
+const itemSel=(k,it)=>{const items=(cur().equip&&cur().equip.items)||[];if(!items.length&&!it.item)return'';
+ const v=it.item?it.item.slot+'|'+it.item.n:'';
+ return`<select class="tu" style="max-width:150px" aria-label="연결할 장비" data-act="stepItem" data-k="${k}" data-id="${it.id}"><option value="">장비 연결 없음</option>${items.map(x=>{const o=x.slot+'|'+x.name;return`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(x.slot)} · ${esc(x.name)}</option>`}).join('')}${it.item&&!items.some(x=>x.slot+'|'+x.name===v)?`<option value="${esc(v)}" selected>${esc(it.item.n)}</option>`:''}</select>`};
 const costTag=it=>{const s=[it.cm?fmt(it.cm)+' 메소':'',it.tv?fmtTime(mins(it)):''].filter(Boolean).join(' · ');return s?`<span class="price">${esc(s)}</span>`:''};
 const costInputs=(k,it)=>`<input class="pr" aria-label="메소 비용" placeholder="메소 (예: 3억)" value="${it.cm?esc(fmt(it.cm)):''}" data-act="cm" data-k="${k}" data-id="${it.id}"><input class="tm" type="number" min="0" step="any" aria-label="시간 비용" placeholder="시간" value="${it.tv?esc(it.tv):''}" data-act="ctv" data-k="${k}" data-id="${it.id}"><select class="tu" aria-label="시간 단위" data-act="ctu" data-k="${k}" data-id="${it.id}">${Object.keys(UNIT).map(u=>`<option ${(it.tu||'시간')===u?'selected':''}>${u}</option>`).join('')}</select>`;
 function planCost(c,p){let m=0,t=0,M=0,T=0;for(const s of p.steps){M+=+s.cm||0;T+=mins(s);if(!s.done){m+=+s.cm||0;t+=mins(s)}}
@@ -315,8 +373,8 @@ const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="par
 function rows(c,k,numbered){const l=listOf(c,k);
  if(!l.length&&!edit)return`<p class="empty">항목이 없어요. 목록 편집에서 추가해 보세요.</p>`;
  return`<ul class="list">${l.map((it,i)=>edit?
-  `<li class="row ed"><input class="nm" aria-label="항목 이름" value="${esc(it.t)}" data-act="ren" data-k="${k}" data-id="${it.id}">${isBoss(k)?`<input class="pr" aria-label="결정석 가격" placeholder="가격 (예: 1억 2000만)" value="${it.p?esc(fmt(it.p)):''}" data-act="price" data-k="${k}" data-id="${it.id}">${ptSel(k,it)}`:''}${k.startsWith('plan:')?costInputs(k,it):''}<button class="ico" data-act="up" data-k="${k}" data-id="${it.id}" aria-label="위로">↑</button><button class="ico" data-act="dn" data-k="${k}" data-id="${it.id}" aria-label="아래로">↓</button><button class="ico" data-act="del" data-k="${k}" data-id="${it.id}" aria-label="삭제">✕</button></li>`:
-  `<li class="row ${isDone(c,k,it)?'on':''}${isBoss(k)?' bossrow':''}"><button class="chk" data-act="tog" data-k="${k}" data-id="${it.id}" aria-pressed="${isDone(c,k,it)}">${numbered?`<span class="num">${i+1}</span>`:''}<span class="box"></span><span class="t">${esc(it.t)}</span>${k.startsWith('plan:')?costTag(it):''}${isBoss(k)&&it.p?`<span class="price" title="결정석 ${esc(fmt(it.p))}">${esc(fmt(share(it)))}</span>`:''}</button>${isBoss(k)?ptSel(k,it):''}</li>`).join('')}</ul>
+  `<li class="row ed"><input class="nm" aria-label="항목 이름" value="${esc(it.t)}" data-act="ren" data-k="${k}" data-id="${it.id}">${isBoss(k)?`<input class="pr" aria-label="결정석 가격" placeholder="가격 (예: 1억 2000만)" value="${it.p?esc(fmt(it.p)):''}" data-act="price" data-k="${k}" data-id="${it.id}">${ptSel(k,it)}`:''}${k.startsWith('plan:')?costInputs(k,it)+itemSel(k,it):''}<button class="ico" data-act="up" data-k="${k}" data-id="${it.id}" aria-label="위로">↑</button><button class="ico" data-act="dn" data-k="${k}" data-id="${it.id}" aria-label="아래로">↓</button><button class="ico" data-act="del" data-k="${k}" data-id="${it.id}" aria-label="삭제">✕</button></li>`:
+  `<li class="row ${isDone(c,k,it)?'on':''}${isBoss(k)?' bossrow':''}"><button class="chk" data-act="tog" data-k="${k}" data-id="${it.id}" aria-pressed="${isDone(c,k,it)}">${numbered?`<span class="num">${i+1}</span>`:''}<span class="box"></span>${it.item&&it.item.icon?`<img class="iic" src="${esc(it.item.icon)}" alt="" loading="lazy">`:''}<span class="t">${esc(it.t)}</span>${k.startsWith('plan:')?costTag(it):''}${isBoss(k)&&it.p?`<span class="price" title="결정석 ${esc(fmt(it.p))}">${esc(fmt(share(it)))}</span>`:''}</button>${isBoss(k)?ptSel(k,it):''}</li>`).join('')}</ul>
  ${edit&&isBoss(k)?`<form class="addf" data-k="${k}" data-cat="1"><select class="field" name="c" aria-label="보스 고르기">${catOptions(k)}</select><button class="btn pri">보스 추가</button></form>`:''}
  ${edit?`<form class="addf" data-k="${k}"><input name="t" placeholder="새 항목 이름" aria-label="새 항목"><button class="btn pri">추가</button></form>`:''}`}
 
@@ -338,8 +396,7 @@ function infoTab(c){let h='';
  if(c.ocid){const p=c.prof;
   h+=`<section class="panel"><div class="bar" style="margin:0"><h3>${esc(p?p.name:c.name)}</h3><div class="btns"><button class="btn" data-act="prof" ${busy?'disabled':''}>정보 새로고침</button><button class="btn danger" data-act="unlink">연결 해제</button></div></div>`;
   if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div><div class="stat"><span>전투력</span><b>${p.cp?esc(fmt(p.cp)):'-'}</b></div><div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
-  h+=`</section><section class="panel"><div class="bar" style="margin:0"><h3>장착 장비</h3><button class="btn" data-act="equip" ${busy?'disabled':''}>장비 불러오기</button></div>`;
-  if(c.equip&&c.equip.items.length)h+=`<div class="scroll"><table><thead><tr><th>부위</th><th>장비</th><th class="r">스타포스</th><th>잠재</th><th>에디</th></tr></thead><tbody>${c.equip.items.map(x=>`<tr><td>${esc(x.slot)}</td><td>${esc(x.name)}</td><td class="r">${x.sf?'★'+x.sf:'-'}</td><td class="g g-${esc(x.pot)}">${esc(x.pot||'-')}</td><td class="g g-${esc(x.add)}">${esc(x.add||'-')}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(ago(c.equip.at))} 불러옴 · 성장 계획 탭에서 업그레이드 순서를 정할 때 참고하세요.</p>`;
+  h+=`<div><button class="btn" data-act="tab" data-id="equip">장비창 보기</button></div>`;
   h+=`</section>`}
  h+=`<section class="panel"><h3>데이터 옮기기</h3><p class="note">다른 기기나 PC 앱의 목록을 옮길 때 써요. PC 앱 폴더의 data.json 파일을 바로 골라도 돼요. 내보내기를 누르면 데이터가 복사되고, 가져오기 칸에 붙여 넣으면 지금 목록을 덮어써요.</p><div class="btns"><button class="btn" data-act="export">내보내기 (복사)</button><button class="btn" data-act="importToggle">가져오기</button><label class="btn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>${showImport?`<form id="importForm" style="display:grid;gap:8px"><textarea class="field" name="j" placeholder="복사한 데이터를 붙여 넣으세요" aria-label="가져올 데이터"></textarea><button class="btn pri">가져오기 (지금 목록 덮어쓰기)</button></form>`:''}</section>`;
  h+=`<section class="panel"><h3>앱으로 설치</h3><p class="note">PC 크롬·엣지: 주소창 오른쪽의 설치 아이콘. 안드로이드: 메뉴 → 홈 화면에 추가. 아이폰: 공유 → 홈 화면에 추가. 숙제 목록과 API 키는 기기마다 따로 저장되니, 다른 기기로 옮길 땐 위의 내보내기·가져오기를 쓰세요.</p></section>`;
@@ -354,7 +411,7 @@ function render(){
  document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
  if(tab==='sum'){renderSum();return}
- let d=0,n=0;const t2=tab==='info'?'boss':tab;
+ let d=0,n=0;const t2=tab==='info'||tab==='equip'?'boss':tab;
  if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2);
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
  document.getElementById('ringTxt').textContent=d+'/'+n;
@@ -365,6 +422,7 @@ function render(){
  if(p&&p.img){av.src=p.img;av.hidden=false}else av.hidden=true;
  updateReset();renderMoney();
  const m=document.getElementById('main');
+ if(tab==='equip'){m.innerHTML=equipTab(c);return}
  if(tab==='info'){m.innerHTML=`<div class="bar"><h2>캐릭터 정보</h2></div>`+infoTab(c);return}
  let h=`<div class="bar"><h2>${T[1]}</h2><button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div>`;
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" required><label><input type="checkbox" name="copy" checked> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">만들기</button></div></form>`+h;
@@ -383,7 +441,7 @@ function render(){
  if(addingChar)m.querySelector('#charForm input').focus();
 }
 function updateReset(){const r=document.getElementById('resetTxt');
- r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'?'':'주간 초기화까지 '+untilNext('weekly')}
+ r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'||tab==='equip'?'':'주간 초기화까지 '+untilNext('weekly')}
 
 function snap(){undo=JSON.stringify(state)}
 function toast(msg,canUndo){const host=document.getElementById('toastHost');
@@ -395,10 +453,12 @@ async function link(c,ocid){const x=accList.find(a=>a.ocid===ocid);c.ocid=ocid;c
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
  const a=b.dataset.act,k=b.dataset.k,id=b.dataset.id,c=cur();
- if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};render();return}
+ if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};if(tab==='equip'&&hasKey&&c.ocid&&!(c.equip&&c.equip.items.length&&c.equip.items[0].icon)){run(()=>loadEquip(c));return}render();window.scrollTo({top:0});return}
+ if(a==='eqSel'){eqSel=id;render();return}
+ if(a==='todoFill'){const f=document.getElementById('todoForm');if(f){f.t.value=b.dataset.v;f.t.focus()}return}
  if(a==='pick'){state.cur=id;save();render();const n=cur();if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
  if(a==='edit'){edit=!edit;render();return}
- if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum')tab='boss';render();return}
+ if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum'||tab==='equip')tab='boss';render();return}
  if(a==='cancelChar'){addingChar=false;render();return}
  if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
  if(a==='sync'){run(()=>syncSched(c,false));return}
@@ -424,6 +484,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{if(e.target.id==='accFilter')document.getElementById('accRows').innerHTML=accRows(e.target.value)});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),v=t.value.trim();
  if(t.id==='importFile'){const f=t.files[0];if(!f)return;f.text().then(x=>{const st=JSON.parse(x);if(!st||!Array.isArray(st.chars)||!st.chars.length)throw 0;snap();state=st;applyResets();fillPrices();save();render();toast('가져왔어요',true)}).catch(()=>toast('데이터 형식이 맞지 않아요'));return}
+ if(a==='stepItem'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;const x=((c.equip&&c.equip.items)||[]).find(q=>q.slot+'|'+q.name===t.value);if(x)it.item={n:x.name,icon:x.icon,slot:x.slot};else if(!t.value)delete it.item;save();return}
  if(a==='sumSel'){const off=new Set(state.sumOff||[]);t.checked?off.delete(t.dataset.id):off.add(t.dataset.id);state.sumOff=[...off];save();render();return}
  if(a==='cm'||a==='ctv'||a==='ctu'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;
   if(a==='cm'){const p=parseMeso(v);if(v&&!p){t.value=it.cm?fmt(it.cm):'';return}it.cm=p||0;t.value=p?fmt(p):''}
@@ -439,6 +500,9 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();
  if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
+ if(f.id==='todoForm'){const items=(c.equip&&c.equip.items)||[],x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
+  let p=c.plans.find(q=>q.id===f.pl.value);if(!p){p={id:rid(),name:'장비 강화',steps:[]};c.plans.push(p)}todoPlan=p.id;
+  p.steps.push({id:rid(),t:x.name+' — '+v,done:false,item:{n:x.name,icon:x.icon,slot:x.slot}});save();render();toast(`'${p.name}'에 추가했어요`);return}
  if(f.id==='importForm'){try{const s=JSON.parse(f.j.value);if(!s||!Array.isArray(s.chars)||!s.chars.length)throw 0;snap();state=s;applyResets();fillPrices();showImport=false;save();render();toast('가져왔어요',true)}catch{toast('데이터 형식이 맞지 않아요')}return}
  if(f.dataset.cat){const x=CAT[+f.c.value];if(x){c[f.dataset.k].push({id:rid(),t:x.t,p:x.p});save();render()}return}
  if(f.id==='charForm'){const n=f.n.value.trim();if(!n)return;const x=newChar(n,f.copy.checked?c:null);x.keys=keys();state.chars.push(x);state.cur=x.id;addingChar=false;save();render();return}
@@ -454,6 +518,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(applyResets()|fillPrices())save();
  render();
  const c=cur();
+ if(hasKey&&c.ocid&&tab==='equip'&&!(c.equip&&c.equip.items.length&&c.equip.items[0].icon))run(()=>loadEquip(c));
  if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{});syncSched(c,true)}
 })();
 setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset()},60000);
