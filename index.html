@@ -50,8 +50,8 @@ h1 span{color:#8ea7b6;font-weight:300}
 .reset,.money,.prof{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .prof{color:#c9d6de}.reset{color:#9aa3ad}
 .money{font-weight:700;color:#f5f6f8;margin-top:4px!important;font-variant-numeric:tabular-nums}
-.avbox{position:relative;width:190px;height:170px;overflow:hidden;margin:-24px 0 -18px}.avbox:has(img[hidden]){display:none}
-.avatar{position:absolute;width:380px;height:380px;max-width:none;left:-89px;top:-118px;filter:drop-shadow(0 4px 6px #0009)}
+.avbox{position:relative;width:240px;height:210px;overflow:hidden;margin:-40px 0 -30px}.avbox:has(img[hidden]){display:none}
+.avatar{position:absolute;width:510px;height:510px;max-width:none;left:-127px;top:-167px;filter:drop-shadow(0 4px 6px #0009)}
 nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab{flex:none;min-height:50px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
@@ -59,6 +59,7 @@ nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab.on{color:var(--ink);border-color:var(--ink)}
 main{padding:24px max(5vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar.sub{margin:22px 0 8px}.bar.sub h3{margin:0;font-size:17px;font-weight:800}.bar.sub span{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
 .bar h2{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-weight:600;transition:background .15s,border-color .15s}
@@ -131,7 +132,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sync{font-size:12.5px;color:var(--muted);text-align:center;margin-top:24px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d0f12;color:#f5f6f8;border:1px solid #ffffff1a;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 32px #0006;z-index:9;max-width:calc(100vw - 32px);font-size:14.5px}
 .toast button{min-height:36px;border:0;border-radius:8px;padding:0 12px;background:#f5f6f8;color:#0d0f12;font-weight:700}
-@media(max-width:600px){.ring{width:88px;height:88px}.ring b{font-size:20px}.hero{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.avbox{width:110px;height:110px;margin:-10px -8px -10px 0}.avatar{width:220px;height:220px;left:-51px;top:-62px}}
+@media(max-width:600px){.ring{width:88px;height:88px}.ring b{font-size:20px}.hero{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.avbox{width:112px;height:112px;margin:-14px -10px -14px 0}.avatar{width:250px;height:250px;left:-65px;top:-77px}.hero .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -164,6 +165,7 @@ const CAT=RAW.split(';').map(r=>{const[b,d,p]=r.split('|');return{b,d,t:`${b} ($
 const PRICE=Object.fromEntries(CAT.map(x=>[x.t,x.p]));
 const share=it=>(it.p||0)/(it.n||1);
 const isBoss=k=>k==='weekly'||k==='monthly';
+const BOSS_K=['weekly','monthly'];
 // 넥슨 API는 난이도를 영어로 줌 (easy/normal/hard/chaos/extreme)
 const DIFF={easy:'이지',normal:'노말',hard:'하드',chaos:'카오스',extreme:'익스트림'};
 const kd=d=>DIFF[String(d||'').trim().toLowerCase()]||String(d||'').trim();
@@ -186,7 +188,7 @@ const WEEKLY=['자쿰 (카오스)','매그너스 (하드)','파풀라투스 (카
 const MONTHLY=['검은 마법사 (하드)'];
 const PLANS=[['아이템 사용',['경험치 쿠폰 사용','VIP 부스터 사용','사냥 전 성장의 비약·익스트림 골드 사용','소비 아이템 인벤토리 정리']],
  ['업그레이드 순서',['장비 세트 맞추기','주력 장비 스타포스 17성','무기·보조·엠블렘 잠재능력 레전드리','에디셔널 잠재능력','심볼 레벨업','유니온·링크 스킬 정리']]];
-const TABS=[['daily','일일 숙제','오늘 숙제'],['weekly','주간 보스','이번 주 보스'],['monthly','월간 보스','이번 달 보스'],['plans','성장 계획','성장 계획'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
+const TABS=[['boss','주간/월간 보스','보스'],['plans','성장 계획','성장 계획'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
 const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,prof:undefined,sched:undefined,equip:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
  :{id:rid(),name,daily:mk(DAILY),weekly:mk(WEEKLY),monthly:mk(MONTHLY),plans:PLANS.map(([n,s])=>({id:rid(),name:n,steps:s.map(t=>({id:rid(),t,done:false}))})),done:{daily:{},weekly:{},monthly:{}},keys:{}};
 
@@ -203,7 +205,8 @@ function untilNext(kind){const d=kst(),n=new Date(Date.UTC(d.getUTCFullYear(),d.
 const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)<24?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
 
 let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
-try{tab=localStorage.getItem('mhw-tab')||'daily'}catch{}
+try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
+if(!['boss','plans','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
 function applyResets(){const k=keys();let changed=false;
@@ -268,12 +271,12 @@ async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
 function renderMoney(){const c=cur(),el=document.getElementById('money');
- if(!isBoss(tab)){el.textContent='';return}
- const l=c[tab];let got=0,all=0;for(const it of l){all+=share(it);if(c.done[tab][it.id])got+=share(it)}
- el.textContent=(tab==='weekly'?'이번 주':'이번 달')+' 수익 '+fmt(got)+' / '+fmt(all)+' 메소'}
+ if(tab!=='boss'){el.textContent='';return}
+ const[wg,wa]=moneyOf(c,'weekly'),[mg,ma]=moneyOf(c,'monthly');
+ el.textContent='이번 주 '+fmt(wg)+' / '+fmt(wa)+(ma?' · 이번 달 '+fmt(mg)+' / '+fmt(ma):'')+' 메소'}
 function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
 const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
-function progress(c,k){const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
+function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
 
 const catOptions=k=>{const g={};CAT.forEach((x,i)=>{if(x.m!==(k==='monthly'))return;(g[x.b]=g[x.b]||[]).push(i)});
  const top=is=>Math.max(...is.map(i=>CAT[i].p));
@@ -296,9 +299,9 @@ function sumTab(){const cs=sel();
  const T={dd:0,dn:0,wd:0,wn:0,wg:0,wa:0,mg:0,ma:0,pm:0,pt:0};
  const body=cs.map(c=>{const[dd,dn]=progress(c,'daily'),[wd,wn]=progress(c,'weekly'),[wg,wa]=moneyOf(c,'weekly'),[mg,ma]=moneyOf(c,'monthly'),[pm,pt]=planLeft(c);
   Object.entries({dd,dn,wd,wn,wg,wa,mg,ma,pm,pt}).forEach(([k,v])=>T[k]+=v);
-  return`<tr><td class="nmcell" title="${esc(c.name)}">${esc(c.name)}</td><td class="r">${dd}/${dn}</td><td class="r">${wd}/${wn}</td><td class="r">${esc(fmt(wg))} / ${esc(fmt(wa))}</td><td class="r">${esc(fmt(mg))} / ${esc(fmt(ma))}</td><td class="r">${pm?esc(fmt(pm)):'-'}${pt?' · '+esc(fmtTime(pt)):''}</td></tr>`}).join('');
- h+=`<div class="stats" style="margin-bottom:16px"><div class="stat"><span>이번 주 보스 수익</span><b>${esc(fmt(T.wg))}</b><span>예상 ${esc(fmt(T.wa))}</span></div><div class="stat"><span>이번 달 월간 보스</span><b>${esc(fmt(T.mg))}</b><span>예상 ${esc(fmt(T.ma))}</span></div><div class="stat"><span>주간 보스 처치</span><b>${T.wd}/${T.wn}</b></div><div class="stat"><span>오늘 일일 숙제</span><b>${T.dd}/${T.dn}</b></div><div class="stat"><span>성장 계획 남은 메소</span><b>${T.pm?esc(fmt(T.pm)):'-'}</b><span>${T.pm&&T.wa?'주간 보스 수익으로 약 '+Math.ceil(T.pm/T.wa)+'주':T.pt?'남은 시간 '+esc(fmtTime(T.pt)):''}</span></div></div>`;
- h+=`<div class="panel scroll" style="display:block"><table class="sumtbl"><thead><tr><th>캐릭터</th><th class="r">일일</th><th class="r">주간 보스</th><th class="r">주간 수익 (잡은 / 예상)</th><th class="r">월간 수익</th><th class="r">남은 계획 비용</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>합계 ${cs.length}명</td><td class="r">${T.dd}/${T.dn}</td><td class="r">${T.wd}/${T.wn}</td><td class="r">${esc(fmt(T.wg))} / ${esc(fmt(T.wa))}</td><td class="r">${esc(fmt(T.mg))} / ${esc(fmt(T.ma))}</td><td class="r">${T.pm?esc(fmt(T.pm)):'-'}${T.pt?' · '+esc(fmtTime(T.pt)):''}</td></tr></tfoot></table></div>`;
+  return`<tr><td class="nmcell" title="${esc(c.name)}">${esc(c.name)}</td><td class="r">${wd}/${wn}</td><td class="r">${esc(fmt(wg))} / ${esc(fmt(wa))}</td><td class="r">${esc(fmt(mg))} / ${esc(fmt(ma))}</td><td class="r">${pm?esc(fmt(pm)):'-'}${pt?' · '+esc(fmtTime(pt)):''}</td></tr>`}).join('');
+ h+=`<div class="stats" style="margin-bottom:16px"><div class="stat"><span>이번 주 보스 수익</span><b>${esc(fmt(T.wg))}</b><span>예상 ${esc(fmt(T.wa))}</span></div><div class="stat"><span>이번 달 월간 보스</span><b>${esc(fmt(T.mg))}</b><span>예상 ${esc(fmt(T.ma))}</span></div><div class="stat"><span>주간 보스 처치</span><b>${T.wd}/${T.wn}</b></div><div class="stat"><span>성장 계획 남은 메소</span><b>${T.pm?esc(fmt(T.pm)):'-'}</b><span>${T.pm&&T.wa?'주간 보스 수익으로 약 '+Math.ceil(T.pm/T.wa)+'주':T.pt?'남은 시간 '+esc(fmtTime(T.pt)):''}</span></div></div>`;
+ h+=`<div class="panel scroll" style="display:block"><table class="sumtbl"><thead><tr><th>캐릭터</th><th class="r">주간 보스</th><th class="r">주간 수익 (잡은 / 예상)</th><th class="r">월간 수익</th><th class="r">남은 계획 비용</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>합계 ${cs.length}명</td><td class="r">${T.wd}/${T.wn}</td><td class="r">${esc(fmt(T.wg))} / ${esc(fmt(T.wa))}</td><td class="r">${esc(fmt(T.mg))} / ${esc(fmt(T.ma))}</td><td class="r">${T.pm?esc(fmt(T.pm)):'-'}${T.pt?' · '+esc(fmtTime(T.pt)):''}</td></tr></tfoot></table></div>`;
  h+=`<p class="note">수익은 파티 인원으로 나눈 금액이에요. 체크를 끈 캐릭터는 합계에서 빠져요.</p>`;
  return h}
 function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const[p,q]=progress(x,'weekly');d+=p;n+=q;const[u,v]=moneyOf(x,'weekly');g+=u;a+=v}
@@ -348,10 +351,10 @@ function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map
 
 function render(){
  const c=cur();state.cur=c.id;
- document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'daily');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
+ document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
  if(tab==='sum'){renderSum();return}
- let d=0,n=0;const t2=tab==='info'?'daily':tab;
+ let d=0,n=0;const t2=tab==='info'?'boss':tab;
  if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2);
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
  document.getElementById('ringTxt').textContent=d+'/'+n;
@@ -367,23 +370,20 @@ function render(){
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" required><label><input type="checkbox" name="copy" checked> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">만들기</button></div></form>`+h;
  if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button></div>`).join('')}</div>`;
  if(tab!=='plans')h+=gameBar(c);
- if(tab==='weekly')h+=`<p class="note">목요일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요.</p>`;
- if(tab==='monthly')h+=`<p class="note">매월 1일 0시에 초기화돼요.</p>`;
- if(isBoss(tab))h+=`<p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p>`;
- if(tab==='daily')h+=`<p class="note">매일 0시에 초기화돼요. 게임 스케줄러 항목과 이름이 같은 숙제는 불러올 때 자동으로 체크돼요.</p>`;
+ if(tab==='boss')h+=`<p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요.</p>`;
+ if(tab==='boss')h+=`<p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p>`;
  if(tab==='plans'){
   h+=`<p class="note">순서대로 할 일을 적어 두는 곳이에요. 자동으로 초기화되지 않아요. 처음 들어 있는 두 목록은 예시예요.</p>`;
   h+=c.plans.map(p=>{const[a,b]=progress(c,'plan:'+p.id);return`<section class="plan"><div class="bar">${edit?`<input class="field" value="${esc(p.name)}" data-act="planName" data-id="${p.id}" aria-label="목록 이름">`:`<h3>${esc(p.name)}</h3>`}<span>${a}/${b}</span></div><div class="meter"><i style="width:${b?a/b*100:0}%"></i></div>${planCost(c,p)}${rows(c,'plan:'+p.id,true)}
    ${edit?`<div class="bar"><button class="btn" data-act="clearPlan" data-id="${p.id}">체크 모두 해제</button><button class="btn danger" data-act="delPlan" data-id="${p.id}">목록 삭제</button></div>`:''}</section>`}).join('')||`<p class="empty">아직 계획이 없어요.</p>`;
   h+=`<form class="addf" id="planForm"><input name="t" placeholder="새 체크리스트 이름 (예: 아케인 심볼 순서)" aria-label="새 체크리스트"><button class="btn pri">만들기</button></form>`;
- }else h+=rows(c,tab,false);
- if(tab==='daily'&&c.sched)h+=gameList(c.sched.daily,'게임 스케줄러 · 일일');
- if(tab==='weekly'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
+ }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
+ if(tab==='boss'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
  m.innerHTML=h;
  if(addingChar)m.querySelector('#charForm input').focus();
 }
 function updateReset(){const r=document.getElementById('resetTxt');
- r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'?'':'초기화까지 '+untilNext(tab==='sum'?'weekly':tab)}
+ r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'?'':'주간 초기화까지 '+untilNext('weekly')}
 
 function snap(){undo=JSON.stringify(state)}
 function toast(msg,canUndo){const host=document.getElementById('toastHost');
@@ -398,7 +398,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};render();return}
  if(a==='pick'){state.cur=id;save();render();const n=cur();if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
  if(a==='edit'){edit=!edit;render();return}
- if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum')tab='daily';render();return}
+ if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum')tab='boss';render();return}
  if(a==='cancelChar'){addingChar=false;render();return}
  if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
  if(a==='sync'){run(()=>syncSched(c,false));return}
