@@ -50,8 +50,10 @@ h1 span{color:#8ea7b6;font-weight:300}
 .reset,.money,.prof{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .prof{color:#c9d6de}@media(min-width:601px){.money{white-space:normal}}.prof .cp{display:block;overflow:hidden;text-overflow:ellipsis;color:#f5f6f8;font-weight:700;margin-top:2px}.reset{color:#9aa3ad}
 .money{font-weight:700;color:#f5f6f8;margin-top:4px!important;font-variant-numeric:tabular-nums}
-.avbox{position:relative;width:290px;height:230px;overflow:hidden;margin:-56px 0 -20px}.avbox:has(img[hidden]){display:none}
-.avatar{position:absolute;width:510px;height:510px;max-width:none;left:-87px;top:-180px;filter:drop-shadow(0 4px 6px #0009)}
+.avbox{position:relative;width:290px;height:230px;overflow:hidden;margin:-40px -56px -36px -30px;z-index:0;pointer-events:none}.hero>div:not(.avbox){position:relative;z-index:1}
+.mbox .ml{white-space:nowrap}
+@media(min-width:601px) and (max-width:900px){.avbox{width:210px;height:180px;margin:-24px -40px -28px -24px}.avatar{width:360px!important;height:360px!important;left:-52px!important;top:-92px!important}}.avbox:has(img[hidden]){display:none}
+.avatar{position:absolute;width:510px;height:510px;max-width:none;left:-87px;top:-166px;filter:drop-shadow(0 4px 6px #0009)}
 nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab{flex:none;min-height:50px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
