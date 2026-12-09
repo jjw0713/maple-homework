@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메이플 숙제 노트</title>
+<meta name="theme-color" content="#0d0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap">
+<style>
+/* 모노톤 + 청회색: 검정 머리띠, 흰 종이, 회색 선, 청회색 포인트 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0f1114);--paper:light-dark(#ffffff,#171a1e);--ink:light-dark(#111315,#eceef1);
+--muted:light-dark(#7a828c,#8b939d);--line:light-dark(#e2e5e9,#272b31);--soft:light-dark(#eef1f4,#1e2228);
+--head:#0d0f12;--headInk:#f5f6f8;--slate:light-dark(#56707f,#8ea7b6);--slateDeep:light-dark(#3d5361,#a9bfcc);--slateSoft:light-dark(#e4ebef,#22303a);
+--sky:#8ea7b6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:wait}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+a{color:var(--slate);text-underline-offset:3px}
+.top{background:var(--head);color:var(--headInk);position:relative;overflow:hidden;padding:26px max(5vw,16px) 28px;
+ background-image:radial-gradient(120% 140% at 100% 0%,#2b3a44 0%,#0d0f12 55%)}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,#8ea7b655,transparent)}
+.top .leaf{position:absolute;right:-30px;top:-36px;width:280px;height:280px;opacity:.55;pointer-events:none}
+.wrap{max-width:880px;margin:0 auto;position:relative}
+h1{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
+h1 span{color:#8ea7b6;font-weight:300}
+.chars{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #ffffff2e;background:#ffffff0d;color:#d9dee3;font-weight:600;display:flex;gap:8px;align-items:center;transition:background .15s,border-color .15s}
+.chip:hover{background:#ffffff1c;border-color:#ffffff55}
+.chip small{font-weight:500;opacity:.6;flex:none;font-variant-numeric:tabular-nums}
+.chip .nmx{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:#f5f6f8;color:#0d0f12;border-color:#f5f6f8}
+.chip.on small{opacity:.55}
+.chip.add{background:transparent;border-style:dashed;color:#9aa3ad}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:22px}
+.ring{width:108px;height:108px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle:first-child{stroke:#ffffff1f!important}
+.ring #arc{stroke:#c9d6de!important;transition:stroke-dashoffset .4s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:24px;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero p{margin:0}.hero .big{font-weight:700;font-size:21px;letter-spacing:-.01em;line-height:1.3}
+.reset,.money,.prof{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.prof{color:#c9d6de}.reset{color:#9aa3ad}
+.money{font-weight:700;color:#f5f6f8;margin-top:4px!important;font-variant-numeric:tabular-nums}
+.avatar{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 6px 10px #0008)}
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
+.tab{flex:none;min-height:50px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+main{padding:24px max(5vw,16px) 80px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.org{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn.org:hover{background:var(--slateDeep);border-color:var(--slateDeep)}
+.btn.danger{color:light-dark(#9b3b3b,#e08a8a)}
+ul.list{list-style:none;margin:0 0 20px;padding:4px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.chk{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:8px 16px;border:0;background:none;text-align:start;transition:background .12s}
+button.chk:hover{background:var(--soft)}
+.box{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid light-dark(#b5bcc4,#4a525c);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.on .box{background:var(--slate);border-color:var(--slate)}
+.on .box::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.on .t{color:var(--muted);text-decoration:line-through;text-decoration-color:light-dark(#b5bcc4,#4a525c)}
+.num{flex:none;font-weight:700;font-size:13px;color:var(--muted);width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.ed{display:flex;gap:6px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+.ed input,.addf input,.field{flex:1;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px}
+.ed input:focus,.addf input:focus,.field:focus{border-color:var(--slate);outline:none;box-shadow:0 0 0 3px var(--slateSoft)}
+.ed .nm{flex:1 1 200px}.ed .pr{flex:0 0 130px}.ed select.pt{flex:0 0 76px}
+select.field,select.pt{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;padding:0 8px}
+.ico{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--muted)}
+.ico:hover{color:var(--ink);border-color:var(--muted)}
+.addf{display:flex;gap:6px;margin:8px 0 20px;flex-wrap:wrap}
+.addf select{flex:1 1 220px}
+.price{flex:none;margin-left:auto;font-weight:600;white-space:nowrap;color:var(--muted);padding-left:8px;font-variant-numeric:tabular-nums}
+.price small{font-weight:500}
+.on .price{color:var(--slateDeep);font-weight:700}
+.bossrow{display:flex;align-items:center}.bossrow .chk{flex:1}
+.bossrow select.pt{flex:none;width:76px;min-height:34px;margin-right:12px;font-size:14px;color:var(--muted);background:var(--paper)}
+.bossrow select.pt:focus{border-color:var(--slate);outline:none;color:var(--ink)}
+.ed .tm{flex:0 0 84px}
+select.tu{flex:0 0 76px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;padding:0 8px}
+.plan .note.cost{margin:-4px 0 12px}.note.cost b{color:var(--ink)}.note.cost span{opacity:.8}
+.pick{display:inline-flex;gap:8px;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}
+.pick input{width:16px;height:16px;accent-color:var(--slate)}
+.pick .pn{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmcell{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sumtbl tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+.stat span+b{display:block}.stat b+span{margin-top:2px}
+
+.plan,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.plan .list{border:0;border-radius:0;padding:0;margin:0 -18px 4px;border-top:1px solid var(--line)}
+.panel{display:grid;gap:10px}
+.plan h3,.panel h3{font-weight:700;font-size:18px;letter-spacing:-.01em;margin:0}
+.panel.game{background:var(--slateSoft);border-color:transparent}
+.meter{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:4px 0 12px}
+.meter i{display:block;height:100%;background:var(--slate)}
+.note{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.panel .note{margin:0}
+.empty{padding:28px 0;color:var(--muted);text-align:center}
+.panel label{display:flex;gap:8px;align-items:center;min-height:40px}
+.panel input[type=checkbox]{width:18px;height:18px;accent-color:var(--slate)}
+textarea.field{min-height:120px;padding:10px 12px;font-size:13px}
+h3.sub{font-weight:700;font-size:15px;color:var(--muted);margin:24px 0 8px;letter-spacing:.01em}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12.5px;color:var(--muted);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g{font-weight:600;white-space:nowrap;font-size:13px}
+.g-레전드리{color:var(--ink)}.g-유니크{color:var(--slateDeep)}.g-에픽{color:var(--slate)}.g-레어{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:10px;padding:10px 12px}
+.stat span{display:block;font-size:12.5px;color:var(--muted)}.stat b{font-weight:800;font-size:20px;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.acc .who{flex:1 1 220px}.acc small{color:var(--muted)}
+.scroll{overflow-x:auto}
+.sync{font-size:12.5px;color:var(--muted);text-align:center;margin-top:24px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d0f12;color:#f5f6f8;border:1px solid #ffffff1a;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 32px #0006;z-index:9;max-width:calc(100vw - 32px);font-size:14.5px}
+.toast button{min-height:36px;border:0;border-radius:8px;padding:0 12px;background:#f5f6f8;color:#0d0f12;font-weight:700}
+@media(max-width:600px){.top .leaf{width:200px;height:200px;right:-50px;top:-40px}.ring{width:88px;height:88px}.ring b{font-size:20px}.avatar{display:none}.hero{grid-template-columns:auto minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="leaf" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ea7b6" stop-opacity=".35"/><stop offset="1" stop-color="#8ea7b6" stop-opacity="0"/></linearGradient></defs>
+    <path d="M100 18l14 34 28-14-6 36 34 4-24 26 20 22-38 0 4 30-32-20-32 20 4-30-38 0 20-22-24-26 34-4-6-36 28 14z" fill="url(#lg)" stroke="#8ea7b6" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M100 60v130M100 110l-30-20M100 110l30-20M100 85l-18-14M100 85l18-14" stroke="#8ea7b6" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+  <div class="wrap">
+    <h1>메이플 <span>숙제 노트</span></h1>
+    <div class="chars" id="chars"></div>
+    <div class="hero">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#c9d6de" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringTxt">0/0</b></div>
+      <div><p class="big" id="heroTitle">오늘 숙제</p><p class="prof" id="prof"></p><p class="reset" id="resetTxt"></p><p class="money" id="money"></p></div>
+      <img class="avatar" id="avatar" alt="" hidden>
+    </div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="main"></div><p class="sync" id="sync">불러오는 중…</p></main>
+<div id="toastHost"></div>
+<script>
+{
+const rid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').replace(/[\s()·]/g,'');
+const mk=a=>a.map(t=>PRICE[t]?{id:rid(),t,p:PRICE[t]}:{id:rid(),t});
+// 결정석 판매가: 2026-09-17 패치 기준 (메덕후 정리), 검은 마법사는 2026-10-01부터
+const RAW='자쿰|카오스|404만;피에르|카오스|408만;반반|카오스|407만;블러디퀸|카오스|407만;벨룸|카오스|464만;매그너스|하드|428만;파풀라투스|카오스|655만;스우|노말|835만;스우|하드|4890만;스우|익스트림|5억 4500만;데미안|노말|876만;데미안|하드|4640만;가디언 엔젤 슬라임|노말|1270만;가디언 엔젤 슬라임|카오스|7130만;루시드|이지|1490만;루시드|노말|1780만;루시드|하드|5970만;윌|이지|2050만;윌|노말|2050만;윌|하드|7320만;더스크|노말|2200만;더스크|카오스|6630만;듄켈|노말|2370만;듄켈|하드|8960만;진 힐라|노말|6760만;진 힐라|하드|1억;선택받은 세렌|노말|1억 6700만;선택받은 세렌|하드|3억 200만;선택받은 세렌|익스트림|18억 4000만;감시자 칼로스|이지|2억 3800만;감시자 칼로스|노말|5억 3200만;감시자 칼로스|카오스|12억 3000만;감시자 칼로스|익스트림|41억 400만;최초의 대적자|이지|2억 6100만;최초의 대적자|노말|3억 3200만;최초의 대적자|하드|13억 9000만;최초의 대적자|익스트림|47억 1200만;카링|이지|3억 2000만;카링|노말|5억 7600만;카링|하드|15억 6000만;카링|익스트림|53억 8700만;벨로나|이지|3억 9600만;벨로나|노말|8억 2400만;벨로나|하드|29억 5000만;림보|노말|9억 9500만;림보|하드|23억 8500만;림보|익스트림|0;발드릭스|노말|13억 2000만;발드릭스|하드|30억 7800만;발드릭스|익스트림|0;찬란한 흉성|노말|5억 9300만;찬란한 흉성|하드|26억 7800만;유피테르|노말|15억 6000만;유피테르|하드|48억 4500만;검은 마법사|하드|4억 6500만;검은 마법사|익스트림|56억 8000만';
+function parseMeso(s){s=String(s).replace(/[,\s]|메소/g,'');const m=s.match(/^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+)?$/);if(!m||!m[0])return 0;return Math.round((+m[1]||0)*1e8+(+m[2]||0)*1e4+(+m[3]||0))}
+function fmt(n){n=Math.floor(n||0);if(!n)return'0';const e=Math.floor(n/1e8),m=Math.floor(n%1e8/1e4);return[e?e+'억':'',m?m+'만':'',!e&&!m?String(n):''].filter(Boolean).join(' ')}
+const CAT=RAW.split(';').map(r=>{const[b,d,p]=r.split('|');return{b,d,t:`${b} (${d})`,p:parseMeso(p),m:b==='검은 마법사'}});
+const PRICE=Object.fromEntries(CAT.map(x=>[x.t,x.p]));
+const share=it=>(it.p||0)/(it.n||1);
+const isBoss=k=>k==='weekly'||k==='monthly';
+// 넥슨 API는 난이도를 영어로 줌 (easy/normal/hard/chaos/extreme)
+const DIFF={easy:'이지',normal:'노말',hard:'하드',chaos:'카오스',extreme:'익스트림'};
+const kd=d=>DIFF[String(d||'').trim().toLowerCase()]||String(d||'').trim();
+const ALIAS={'흉성':'찬란한흉성'};
+const bn=s=>{const n=norm(s);return ALIAS[n]||n};
+const pb=t=>{const m=String(t).match(/^(.*?)\s*\(([^()]*)\)\s*$/);return m?{b:bn(m[1]),d:norm(kd(m[2]))}:{b:bn(t),d:''}};
+const catFind=(n,d)=>CAT.find(x=>bn(x.b)===bn(n)&&norm(x.d)===norm(kd(d)));
+function fillPrices(){let ch=false;
+ for(const c of state.chars)for(const k of['weekly','monthly']){const l=c[k]||[];
+  for(const it of l){const m=String(it.t).match(/^(.*?)\s*\(([A-Za-z]+)\)\s*$/);
+   if(m&&DIFF[m[2].toLowerCase()]){it.t=`${m[1]} (${kd(m[2])})`;ch=true}
+   if(!it.p){const p=PRICE[it.t]||(()=>{const q=pb(it.t),x=q.d&&CAT.find(x=>bn(x.b)===q.b&&norm(x.d)===q.d);return x&&x.p})();if(p){it.p=p;ch=true}}}
+  // 같은 보스는 한 주(달)에 한 난이도만 잡을 수 있으니, 잡은 난이도가 있으면 안 잡은 다른 난이도 항목은 정리
+  const doneB=new Set(l.filter(it=>c.done&&c.done[k]&&c.done[k][it.id]).map(it=>pb(it.t).b));
+  const keep=l.filter(it=>(c.done&&c.done[k]&&c.done[k][it.id])||!doneB.has(pb(it.t).b));
+  if(keep.length!==l.length){c[k]=keep;ch=true}}
+ return ch}
+const DAILY=['아케인리버 일일 퀘스트','그란디스 일일 퀘스트','몬스터파크','유니온 코인 받기','일일 보스 (자쿰·혼테일 등)','이벤트 출석·데일리 기프트'];
+const WEEKLY=['자쿰 (카오스)','매그너스 (하드)','파풀라투스 (카오스)','피에르 (카오스)','반반 (카오스)','블러디퀸 (카오스)','벨룸 (카오스)','스우 (노말)','데미안 (노말)','가디언 엔젤 슬라임 (노말)','루시드 (노말)','윌 (노말)','더스크 (노말)','듄켈 (노말)','진 힐라 (노말)'];
+const MONTHLY=['검은 마법사 (하드)'];
+const PLANS=[['아이템 사용',['경험치 쿠폰 사용','VIP 부스터 사용','사냥 전 성장의 비약·익스트림 골드 사용','소비 아이템 인벤토리 정리']],
+ ['업그레이드 순서',['장비 세트 맞추기','주력 장비 스타포스 17성','무기·보조·엠블렘 잠재능력 레전드리','에디셔널 잠재능력','심볼 레벨업','유니온·링크 스킬 정리']]];
+const TABS=[['daily','일일 숙제','오늘 숙제'],['weekly','주간 보스','이번 주 보스'],['monthly','월간 보스','이번 달 보스'],['plans','성장 계획','성장 계획'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
+const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,prof:undefined,sched:undefined,equip:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
+ :{id:rid(),name,daily:mk(DAILY),weekly:mk(WEEKLY),monthly:mk(MONTHLY),plans:PLANS.map(([n,s])=>({id:rid(),name:n,steps:s.map(t=>({id:rid(),t,done:false}))})),done:{daily:{},weekly:{},monthly:{}},keys:{}};
+
+// KST 기준 초기화: 일일 매일 0시, 주간 보스 목요일 0시, 월간 보스 매월 1일 0시
+const kst=()=>new Date(Date.now()+9*3600e3);
+const ymd=d=>d.toISOString().slice(0,10);
+function keys(){const d=kst(),w=new Date(d);w.setUTCDate(d.getUTCDate()-((d.getUTCDay()+3)%7));return{daily:ymd(d),weekly:ymd(w),monthly:ymd(d).slice(0,7)}}
+function untilNext(kind){const d=kst(),n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+ if(kind==='daily')n.setUTCDate(n.getUTCDate()+1);
+ else if(kind==='weekly')n.setUTCDate(n.getUTCDate()+(((4-d.getUTCDay()+7)%7)||7));
+ else{n.setUTCDate(1);n.setUTCMonth(n.getUTCMonth()+1)}
+ const m=Math.max(0,Math.floor((n-d)/6e4)),dd=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+ return (dd?dd+'일 ':'')+(dd||h?h+'시간 ':'')+(dd?'':mm+'분')}
+const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)<24?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
+
+let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
+try{tab=localStorage.getItem('mhw-tab')||'daily'}catch{}
+const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
+
+function applyResets(){const k=keys();let changed=false;
+ for(const c of state.chars){c.keys=c.keys||{};c.done=c.done||{daily:{},weekly:{},monthly:{}};
+  for(const t of ['daily','weekly','monthly'])if(c.keys[t]!==k[t]){if(c.keys[t])c.done[t]={};c.keys[t]=k[t];changed=true}}
+ return changed}
+
+// ---- 로컬 서버와 통신 ----
+const syncEl=document.getElementById('sync');
+const setSync=t=>syncEl.textContent=t;
+const LS_STATE='mhw-state',LS_KEY='mhw-api-key';
+const getKey=()=>{try{return localStorage.getItem(LS_KEY)||''}catch{return ''}};
+let timer=null;
+function save(){clearTimeout(timer);timer=setTimeout(flush,300)}
+function flush(){try{localStorage.setItem(LS_STATE,JSON.stringify(state));setSync('이 기기에 저장됨')}catch{setSync('저장하지 못했어요 (브라우저 저장 공간 확인)')}}
+addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);flush()}});
+const API_BASE='https://open.api.nexon.com/maplestory/v1/',apiCache=new Map();let apiQ=Promise.resolve(),apiLast=0;
+async function api(p,q){const key=getKey();if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
+ const url=API_BASE+p+'?'+new URLSearchParams(q),hit=apiCache.get(url);if(hit&&Date.now()-hit.at<6e4)return hit.j;
+ const go=async()=>{const w=apiLast+220-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));apiLast=Date.now();
+  let r;try{r=await fetch(url,{headers:{'x-nxopen-api-key':key}})}catch{const e=new Error('인터넷 연결을 확인해 주세요');e.code='NET';throw e}
+  let j=null;try{j=await r.json()}catch{}
+  if(!r.ok){const e=new Error((j&&j.error&&(j.error.message||j.error.name))||('오류 '+r.status));e.code=j&&j.error&&j.error.name;throw e}
+  apiCache.set(url,{at:Date.now(),j});return j};
+ const pr=apiQ.then(go,go);apiQ=pr.catch(()=>{});return pr}
+const apiErr=e=>e.code==='NO_KEY'?'먼저 캐릭터 정보 탭에서 API 키를 저장해 주세요':e.code==='OPENAPI00005'?'API 키가 올바르지 않아요':e.code==='OPENAPI00007'?'오늘 API 사용 한도를 넘었어요':e.code==='OPENAPI00010'||e.code==='OPENAPI00011'?'게임 또는 API 점검 중이에요':e.code==='NET'?e.message:'넥슨 API 오류: '+e.message;
+
+// ---- 게임 데이터 동기화 ----
+function findItem(list,name,diff){const n=bn(name),d=norm(kd(diff));
+ return list.find(it=>{const q=pb(it.t);return q.b===n&&(!d||q.d===d)})}
+async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
+ try{const r=await api('scheduler/character-state',{ocid:c.ocid});
+  const pick=a=>(a||[]).map(x=>({n:x.content_name,now:+x.now_count||0,max:+x.max_count||0,reg:x.registration_flag==='true',
+   done:x.type==='quest'?x.quest_state==='2':(+x.max_count>0&&+x.now_count>=+x.max_count)}));
+  c.sched={at:Date.now(),daily:pick(r.daily_contents),weekly:pick(r.weekly_contents),bossCount:r.weekly_boss_clear_count,bossLimit:r.weekly_boss_clear_limit_count,
+   bosses:(r.boss_contents||[]).map(b=>({n:b.content_name,d:kd(b.difficulty),cy:b.cycle||'',done:b.complete_flag==='true'}))};
+  let added=0,checked=0;
+  for(const b of c.sched.bosses){if(!b.done||/daily/i.test(b.cy))continue;
+   const kind=(/month|월/i.test(b.cy)||b.n.includes('검은 마법사'))?'monthly':'weekly';
+   const cat=catFind(b.n,b.d),t=cat?cat.t:(b.d?`${b.n} (${b.d})`:b.n);
+   let it=findItem(c[kind],b.n,b.d);
+   if(!it){// 같은 보스의 안 잡은 다른 난이도 항목이 있으면 그걸 잡은 난이도로 바꿈
+    it=c[kind].find(x=>pb(x.t).b===bn(b.n)&&!c.done[kind][x.id]);
+    if(it){it.t=t;it.p=cat?cat.p:0}else{it={id:rid(),t,p:cat?cat.p:0};c[kind].push(it);added++}}
+   if(!it.p&&cat)it.p=cat.p;
+   if(!c.done[kind][it.id]){c.done[kind][it.id]=true;checked++}}
+  fillPrices();
+  for(const g of c.sched.daily){if(!g.done)continue;const it=c.daily.find(x=>{const a=norm(x.t),b=norm(g.n);return a&&b&&(a.includes(b)||b.includes(a))});
+   if(it&&!c.done.daily[it.id]){c.done.daily[it.id]=true;checked++}}
+  save();render();
+  if(!quiet||checked||added)toast(`${c.name}: 게임 기록을 불러왔어요`+(checked?` · ${checked}개 자동 체크`:'')+(added?` · 목록에 없던 보스 ${added}개 추가`:''));
+ }catch(e){if(!quiet)toast(apiErr(e))}}
+async function loadProfile(c){if(!c.ocid)return;
+ const[b,s]=await Promise.all([api('character/basic',{ocid:c.ocid}),api('character/stat',{ocid:c.ocid}).catch(()=>null)]);
+ const cp=s&&(s.final_stat||[]).find(x=>x.stat_name==='전투력');
+ c.prof={at:Date.now(),name:b.character_name,world:b.world_name,cls:b.character_class,lv:b.character_level,exp:b.character_exp_rate,guild:b.character_guild_name,
+  img:/^https:\/\//.test(b.character_image||'')?b.character_image:'',cp:cp?+cp.stat_value:0};
+ save()}
+async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c.ocid});
+ c.equip={at:Date.now(),items:(r.item_equipment||[]).map(x=>({slot:x.item_equipment_slot||x.item_equipment_part,name:x.item_name,sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||''}))};
+ save()}
+async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
+
+function renderMoney(){const c=cur(),el=document.getElementById('money');
+ if(!isBoss(tab)){el.textContent='';return}
+ const l=c[tab];let got=0,all=0;for(const it of l){all+=share(it);if(c.done[tab][it.id])got+=share(it)}
+ el.textContent=(tab==='weekly'?'이번 주':'이번 달')+' 수익 '+fmt(got)+' / '+fmt(all)+' 메소'}
+function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
+const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
+function progress(c,k){const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
+
+const catOptions=k=>{const g={};CAT.forEach((x,i)=>{if(x.m!==(k==='monthly'))return;(g[x.b]=g[x.b]||[]).push(i)});
+ const top=is=>Math.max(...is.map(i=>CAT[i].p));
+ return Object.entries(g).sort((a,b)=>top(b[1])-top(a[1])).map(([b,is])=>`<optgroup label="${esc(b)}">${is.map(i=>`<option value="${i}">${esc(CAT[i].t)} · ${CAT[i].p?esc(fmt(CAT[i].p)):'가격 직접 입력'}</option>`).join('')}</optgroup>`).join('')};
+const UNIT={'분':1,'시간':60,'일':1440};
+const mins=it=>(+it.tv||0)*(UNIT[it.tu]||60);
+function fmtTime(m){m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return[d?d+'일':'',h?h+'시간':'',mm?mm+'분':''].filter(Boolean).join(' ')||'0분'}
+const costTag=it=>{const s=[it.cm?fmt(it.cm)+' 메소':'',it.tv?fmtTime(mins(it)):''].filter(Boolean).join(' · ');return s?`<span class="price">${esc(s)}</span>`:''};
+const costInputs=(k,it)=>`<input class="pr" aria-label="메소 비용" placeholder="메소 (예: 3억)" value="${it.cm?esc(fmt(it.cm)):''}" data-act="cm" data-k="${k}" data-id="${it.id}"><input class="tm" type="number" min="0" step="any" aria-label="시간 비용" placeholder="시간" value="${it.tv?esc(it.tv):''}" data-act="ctv" data-k="${k}" data-id="${it.id}"><select class="tu" aria-label="시간 단위" data-act="ctu" data-k="${k}" data-id="${it.id}">${Object.keys(UNIT).map(u=>`<option ${(it.tu||'시간')===u?'selected':''}>${u}</option>`).join('')}</select>`;
+function planCost(c,p){let m=0,t=0,M=0,T=0;for(const s of p.steps){M+=+s.cm||0;T+=mins(s);if(!s.done){m+=+s.cm||0;t+=mins(s)}}
+ if(!M&&!T)return'';
+ let wk=0;for(const it of c.weekly||[])wk+=share(it);
+ return`<p class="note cost">남은 비용 ${M?`<b>${esc(fmt(m))} 메소</b>`:''}${M&&T?' · ':''}${T?`<b>${esc(fmtTime(t))}</b>`:''}${m&&wk?` · 주간 보스 수익으로 약 ${Math.ceil(m/wk)}주`:''} <span>(전체 ${esc([M?fmt(M)+' 메소':'',T?fmtTime(T):''].filter(Boolean).join(' · '))})</span></p>`}
+const sel=()=>{const off=new Set(state.sumOff||[]);return state.chars.filter(c=>!off.has(c.id))};
+function moneyOf(c,k){let got=0,all=0;for(const it of c[k]||[]){all+=share(it);if(c.done[k]&&c.done[k][it.id])got+=share(it)}return[got,all]}
+function planLeft(c){let m=0,t=0;for(const p of c.plans||[])for(const s of p.steps)if(!s.done){m+=+s.cm||0;t+=mins(s)}return[m,t]}
+function sumTab(){const cs=sel();
+ let h=`<div class="bar"><h2>전체 합산</h2></div><section class="panel"><h3>합산할 캐릭터</h3><div class="btns">${state.chars.map(c=>`<label class="pick"><input type="checkbox" data-act="sumSel" data-id="${c.id}" ${cs.includes(c)?'checked':''}><span class="pn">${esc(c.name)}</span></label>`).join('')}</div></section>`;
+ if(!cs.length)return h+`<p class="empty">합산할 캐릭터를 골라 주세요.</p>`;
+ const T={dd:0,dn:0,wd:0,wn:0,wg:0,wa:0,mg:0,ma:0,pm:0,pt:0};
+ const body=cs.map(c=>{const[dd,dn]=progress(c,'daily'),[wd,wn]=progress(c,'weekly'),[wg,wa]=moneyOf(c,'weekly'),[mg,ma]=moneyOf(c,'monthly'),[pm,pt]=planLeft(c);
+  Object.entries({dd,dn,wd,wn,wg,wa,mg,ma,pm,pt}).forEach(([k,v])=>T[k]+=v);
+  return`<tr><td class="nmcell" title="${esc(c.name)}">${esc(c.name)}</td><td class="r">${dd}/${dn}</td><td class="r">${wd}/${wn}</td><td class="r">${esc(fmt(wg))} / ${esc(fmt(wa))}</td><td class="r">${esc(fmt(mg))} / ${esc(fmt(ma))}</td><td class="r">${pm?esc(fmt(pm)):'-'}${pt?' · '+esc(fmtTime(pt)):''}</td></tr>`}).join('');
+ h+=`<div class="stats" style="margin-bottom:16px"><div class="stat"><span>이번 주 보스 수익</span><b>${esc(fmt(T.wg))}</b><span>예상 ${esc(fmt(T.wa))}</span></div><div class="stat"><span>이번 달 월간 보스</span><b>${esc(fmt(T.mg))}</b><span>예상 ${esc(fmt(T.ma))}</span></div><div class="stat"><span>주간 보스 처치</span><b>${T.wd}/${T.wn}</b></div><div class="stat"><span>오늘 일일 숙제</span><b>${T.dd}/${T.dn}</b></div><div class="stat"><span>성장 계획 남은 메소</span><b>${T.pm?esc(fmt(T.pm)):'-'}</b><span>${T.pm&&T.wa?'주간 보스 수익으로 약 '+Math.ceil(T.pm/T.wa)+'주':T.pt?'남은 시간 '+esc(fmtTime(T.pt)):''}</span></div></div>`;
+ h+=`<div class="panel scroll" style="display:block"><table class="sumtbl"><thead><tr><th>캐릭터</th><th class="r">일일</th><th class="r">주간 보스</th><th class="r">주간 수익 (잡은 / 예상)</th><th class="r">월간 수익</th><th class="r">남은 계획 비용</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>합계 ${cs.length}명</td><td class="r">${T.dd}/${T.dn}</td><td class="r">${T.wd}/${T.wn}</td><td class="r">${esc(fmt(T.wg))} / ${esc(fmt(T.wa))}</td><td class="r">${esc(fmt(T.mg))} / ${esc(fmt(T.ma))}</td><td class="r">${T.pm?esc(fmt(T.pm)):'-'}${T.pt?' · '+esc(fmtTime(T.pt)):''}</td></tr></tfoot></table></div>`;
+ h+=`<p class="note">수익은 파티 인원으로 나눈 금액이에요. 체크를 끈 캐릭터는 합계에서 빠져요.</p>`;
+ return h}
+function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const[p,q]=progress(x,'weekly');d+=p;n+=q;const[u,v]=moneyOf(x,'weekly');g+=u;a+=v}
+ document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
+ document.getElementById('ringTxt').textContent=d+'/'+n;
+ document.getElementById('heroTitle').textContent=`선택한 캐릭터 ${cs.length}명 · 이번 주 합계`;
+ const pe=document.getElementById('prof');if(pe)pe.textContent='';const av=document.getElementById('avatar');if(av)av.hidden=true;
+ updateReset();document.getElementById('money').textContent='이번 주 수익 '+fmt(g)+' / '+fmt(a)+' 메소';
+ document.getElementById('main').innerHTML=sumTab()}
+const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="party" data-k="${k}" data-id="${it.id}">${[1,2,3,4].concat(+it.n>4?[+it.n]:[]).map(n=>`<option value="${n}" ${(+it.n||1)===n?'selected':''}>${n===1?'솔로':n+'인'}</option>`).join('')}</select>`;
+function rows(c,k,numbered){const l=listOf(c,k);
+ if(!l.length&&!edit)return`<p class="empty">항목이 없어요. 목록 편집에서 추가해 보세요.</p>`;
+ return`<ul class="list">${l.map((it,i)=>edit?
+  `<li class="row ed"><input class="nm" aria-label="항목 이름" value="${esc(it.t)}" data-act="ren" data-k="${k}" data-id="${it.id}">${isBoss(k)?`<input class="pr" aria-label="결정석 가격" placeholder="가격 (예: 1억 2000만)" value="${it.p?esc(fmt(it.p)):''}" data-act="price" data-k="${k}" data-id="${it.id}">${ptSel(k,it)}`:''}${k.startsWith('plan:')?costInputs(k,it):''}<button class="ico" data-act="up" data-k="${k}" data-id="${it.id}" aria-label="위로">↑</button><button class="ico" data-act="dn" data-k="${k}" data-id="${it.id}" aria-label="아래로">↓</button><button class="ico" data-act="del" data-k="${k}" data-id="${it.id}" aria-label="삭제">✕</button></li>`:
+  `<li class="row ${isDone(c,k,it)?'on':''}${isBoss(k)?' bossrow':''}"><button class="chk" data-act="tog" data-k="${k}" data-id="${it.id}" aria-pressed="${isDone(c,k,it)}">${numbered?`<span class="num">${i+1}</span>`:''}<span class="box"></span><span class="t">${esc(it.t)}</span>${k.startsWith('plan:')?costTag(it):''}${isBoss(k)&&it.p?`<span class="price" title="결정석 ${esc(fmt(it.p))}">${esc(fmt(share(it)))}</span>`:''}</button>${isBoss(k)?ptSel(k,it):''}</li>`).join('')}</ul>
+ ${edit&&isBoss(k)?`<form class="addf" data-k="${k}" data-cat="1"><select class="field" name="c" aria-label="보스 고르기">${catOptions(k)}</select><button class="btn pri">보스 추가</button></form>`:''}
+ ${edit?`<form class="addf" data-k="${k}"><input name="t" placeholder="새 항목 이름" aria-label="새 항목"><button class="btn pri">추가</button></form>`:''}`}
+
+function gameBar(c){
+ if(!c.ocid)return`<div class="panel game"><p class="note">캐릭터 정보 탭에서 넥슨 계정 캐릭터를 연결하면 게임에서 한 숙제가 자동으로 체크돼요.</p></div>`;
+ const s=c.sched;
+ return`<div class="panel game"><div class="bar" style="margin:0"><span>${s?`게임 기록 ${esc(ago(s.at))} 불러옴`:'아직 게임 기록을 불러오지 않았어요'}${tab==='weekly'&&s&&s.bossLimit?` · 주간 보스 처치 <b>${+s.bossCount||0}/${+s.bossLimit}</b>`:''}</span><button class="btn org" data-act="sync" ${busy?'disabled':''}>게임에서 불러오기</button></div></div>`}
+function gameList(list,title){if(!list||!list.length)return'';
+ return`<h3 class="sub">${title}</h3><p class="note">게임 스케줄러 기록이라 여기서는 바꿀 수 없어요. 퀘스트·콘텐츠 기록은 접속 중이나 접속 종료 때 갱신돼요.</p><ul class="list">${list.map(g=>`<li class="row ${g.done?'on':''}"><div class="chk"><span class="box"></span><span class="t">${esc(g.n)}</span>${g.max?`<span class="price">${+g.now}/${+g.max}</span>`:''}</div></li>`).join('')}</ul>`}
+
+function infoTab(c){let h='';
+ h+=`<section class="panel"><h3>넥슨 Open API 키</h3>${hasKey?`<p class="note">키가 이 기기 브라우저에 저장돼 있어요. 바꾸려면 새 키를 넣고 저장하세요. <button class="btn danger" data-act="delKey" style="margin-left:6px">키 지우기</button></p>`:`<p class="note"><a href="https://openapi.nexon.com/" target="_blank" rel="noopener">넥슨 Open API 사이트</a>에 게임 계정으로 로그인 → 애플리케이션 등록 → 게임은 메이플스토리 선택 → 발급된 키를 아래에 붙여 넣으세요. 키는 이 기기 브라우저에만 저장되고, 넥슨 API로만 보내져요. 기기마다 한 번씩 넣어 주세요.</p>`}
+  <form class="addf" id="keyForm" style="margin:0"><input type="password" name="k" placeholder="API 키 붙여 넣기" aria-label="API 키" autocomplete="off"><button class="btn pri">저장</button></form></section>`;
+ if(hasKey){
+  h+=`<section class="panel"><div class="bar" style="margin:0"><h3>내 계정 캐릭터</h3><button class="btn" data-act="accList" ${busy?'disabled':''}>캐릭터 목록 불러오기</button></div>`;
+  if(accList){h+=accList.length?`<input class="field" id="accFilter" placeholder="이름·월드·직업으로 찾기" aria-label="캐릭터 찾기"><div id="accRows">${accRows('')}</div>`:`<p class="note">계정에 캐릭터가 없어요.</p>`}
+  else h+=`<p class="note">API 키를 만든 넥슨 계정의 캐릭터를 불러와서, 지금 선택한 앱 캐릭터("${esc(c.name)}")에 연결하거나 새로 추가할 수 있어요.</p>`;
+  h+=`</section>`}
+ if(c.ocid){const p=c.prof;
+  h+=`<section class="panel"><div class="bar" style="margin:0"><h3>${esc(p?p.name:c.name)}</h3><div class="btns"><button class="btn" data-act="prof" ${busy?'disabled':''}>정보 새로고침</button><button class="btn danger" data-act="unlink">연결 해제</button></div></div>`;
+  if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div><div class="stat"><span>전투력</span><b>${p.cp?esc(fmt(p.cp)):'-'}</b></div><div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
+  h+=`</section><section class="panel"><div class="bar" style="margin:0"><h3>장착 장비</h3><button class="btn" data-act="equip" ${busy?'disabled':''}>장비 불러오기</button></div>`;
+  if(c.equip&&c.equip.items.length)h+=`<div class="scroll"><table><thead><tr><th>부위</th><th>장비</th><th class="r">스타포스</th><th>잠재</th><th>에디</th></tr></thead><tbody>${c.equip.items.map(x=>`<tr><td>${esc(x.slot)}</td><td>${esc(x.name)}</td><td class="r">${x.sf?'★'+x.sf:'-'}</td><td class="g g-${esc(x.pot)}">${esc(x.pot||'-')}</td><td class="g g-${esc(x.add)}">${esc(x.add||'-')}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(ago(c.equip.at))} 불러옴 · 성장 계획 탭에서 업그레이드 순서를 정할 때 참고하세요.</p>`;
+  h+=`</section>`}
+ h+=`<section class="panel"><h3>데이터 옮기기</h3><p class="note">다른 기기나 PC 앱의 목록을 옮길 때 써요. PC 앱 폴더의 data.json 파일을 바로 골라도 돼요. 내보내기를 누르면 데이터가 복사되고, 가져오기 칸에 붙여 넣으면 지금 목록을 덮어써요.</p><div class="btns"><button class="btn" data-act="export">내보내기 (복사)</button><button class="btn" data-act="importToggle">가져오기</button><label class="btn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>${showImport?`<form id="importForm" style="display:grid;gap:8px"><textarea class="field" name="j" placeholder="복사한 데이터를 붙여 넣으세요" aria-label="가져올 데이터"></textarea><button class="btn pri">가져오기 (지금 목록 덮어쓰기)</button></form>`:''}</section>`;
+ h+=`<section class="panel"><h3>앱으로 설치</h3><p class="note">PC 크롬·엣지: 주소창 오른쪽의 설치 아이콘. 안드로이드: 메뉴 → 홈 화면에 추가. 아이폰: 공유 → 홈 화면에 추가. 숙제 목록과 API 키는 기기마다 따로 저장되니, 다른 기기로 옮길 땐 위의 내보내기·가져오기를 쓰세요.</p></section>`;
+ h+=`<p class="note">Data based on NEXON Open API</p>`;
+ return h}
+function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map(x=>x.ocid).filter(Boolean));
+ const l=accList.filter(x=>!q||norm(x.name+x.world+x.cls).toLowerCase().includes(q));
+ return l.slice(0,60).map(x=>`<div class="acc"><div class="who"><b>${esc(x.name)}</b> <small>Lv.${+x.lv} · ${esc(x.cls)} · ${esc(x.world)}</small></div>${linked.has(x.ocid)?`<small>연결됨</small>`:`<button class="btn" data-act="linkCur" data-id="${esc(x.ocid)}">"${esc(cur().name)}"에 연결</button><button class="btn pri" data-act="linkNew" data-id="${esc(x.ocid)}">새 캐릭터로 추가</button>`}</div>`).join('')+(l.length>60?`<p class="note">${l.length-60}명 더 있어요. 위 칸에서 찾아보세요.</p>`:'')}
+
+function render(){
+ const c=cur();state.cur=c.id;
+ document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'daily');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
+ document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
+ if(tab==='sum'){renderSum();return}
+ let d=0,n=0;const t2=tab==='info'?'daily':tab;
+ if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2);
+ document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
+ document.getElementById('ringTxt').textContent=d+'/'+n;
+ const T=TABS.find(t=>t[0]===t2);
+ document.getElementById('heroTitle').textContent=c.name+' · '+T[2]+(n&&d===n?' 끝!':'');
+ const p=c.prof,av=document.getElementById('avatar');
+ document.getElementById('prof').textContent=p?`Lv.${p.lv} ${p.cls} · ${p.world}${p.cp?' · 전투력 '+fmt(p.cp):''}`:'';
+ if(p&&p.img){av.src=p.img;av.hidden=false}else av.hidden=true;
+ updateReset();renderMoney();
+ const m=document.getElementById('main');
+ if(tab==='info'){m.innerHTML=`<div class="bar"><h2>캐릭터 정보</h2></div>`+infoTab(c);return}
+ let h=`<div class="bar"><h2>${T[1]}</h2><button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div>`;
+ if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" required><label><input type="checkbox" name="copy" checked> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">만들기</button></div></form>`+h;
+ if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button></div>`).join('')}</div>`;
+ if(tab!=='plans')h+=gameBar(c);
+ if(tab==='weekly')h+=`<p class="note">목요일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요.</p>`;
+ if(tab==='monthly')h+=`<p class="note">매월 1일 0시에 초기화돼요.</p>`;
+ if(isBoss(tab))h+=`<p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p>`;
+ if(tab==='daily')h+=`<p class="note">매일 0시에 초기화돼요. 게임 스케줄러 항목과 이름이 같은 숙제는 불러올 때 자동으로 체크돼요.</p>`;
+ if(tab==='plans'){
+  h+=`<p class="note">순서대로 할 일을 적어 두는 곳이에요. 자동으로 초기화되지 않아요. 처음 들어 있는 두 목록은 예시예요.</p>`;
+  h+=c.plans.map(p=>{const[a,b]=progress(c,'plan:'+p.id);return`<section class="plan"><div class="bar">${edit?`<input class="field" value="${esc(p.name)}" data-act="planName" data-id="${p.id}" aria-label="목록 이름">`:`<h3>${esc(p.name)}</h3>`}<span>${a}/${b}</span></div><div class="meter"><i style="width:${b?a/b*100:0}%"></i></div>${planCost(c,p)}${rows(c,'plan:'+p.id,true)}
+   ${edit?`<div class="bar"><button class="btn" data-act="clearPlan" data-id="${p.id}">체크 모두 해제</button><button class="btn danger" data-act="delPlan" data-id="${p.id}">목록 삭제</button></div>`:''}</section>`}).join('')||`<p class="empty">아직 계획이 없어요.</p>`;
+  h+=`<form class="addf" id="planForm"><input name="t" placeholder="새 체크리스트 이름 (예: 아케인 심볼 순서)" aria-label="새 체크리스트"><button class="btn pri">만들기</button></form>`;
+ }else h+=rows(c,tab,false);
+ if(tab==='daily'&&c.sched)h+=gameList(c.sched.daily,'게임 스케줄러 · 일일');
+ if(tab==='weekly'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
+ m.innerHTML=h;
+ if(addingChar)m.querySelector('#charForm input').focus();
+}
+function updateReset(){const r=document.getElementById('resetTxt');
+ r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'?'':'초기화까지 '+untilNext(tab==='sum'?'weekly':tab)}
+
+function snap(){undo=JSON.stringify(state)}
+function toast(msg,canUndo){const host=document.getElementById('toastHost');
+ host.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${canUndo?`<button data-act="undo">되돌리기</button>`:''}</div>`;
+ clearTimeout(toast.t);toast.t=setTimeout(()=>host.innerHTML='',6000)}
+async function link(c,ocid){const x=accList.find(a=>a.ocid===ocid);c.ocid=ocid;c.prof=undefined;c.sched=undefined;c.equip=undefined;
+ if(x&&/^내 캐릭터$/.test(c.name))c.name=x.name;
+ save();await loadProfile(c);await syncSched(c,true)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+ const a=b.dataset.act,k=b.dataset.k,id=b.dataset.id,c=cur();
+ if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};render();return}
+ if(a==='pick'){state.cur=id;save();render();const n=cur();if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
+ if(a==='edit'){edit=!edit;render();return}
+ if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum')tab='daily';render();return}
+ if(a==='cancelChar'){addingChar=false;render();return}
+ if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
+ if(a==='sync'){run(()=>syncSched(c,false));return}
+ if(a==='accList'){run(async()=>{const r=await api('character/list',{});accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
+ if(a==='linkCur'){run(()=>link(c,id));return}
+ if(a==='linkNew'){const x=accList.find(v=>v.ocid===id);const n=newChar(x?x.name:'새 캐릭터',null);n.keys=keys();state.chars.push(n);state.cur=n.id;run(()=>link(n,id));return}
+ if(a==='prof'){run(()=>loadProfile(c));return}
+ if(a==='equip'){run(()=>loadEquip(c));return}
+ if(a==='unlink'){snap();delete c.ocid;delete c.prof;delete c.sched;delete c.equip;save();render();toast('연결을 해제했어요',true);return}
+ if(a==='export'){navigator.clipboard.writeText(JSON.stringify(state)).then(()=>toast('데이터를 복사했어요'),()=>toast('복사하지 못했어요'));return}
+ if(a==='importToggle'){showImport=!showImport;render();return}
+ if(a==='delKey'){try{localStorage.removeItem(LS_KEY)}catch{}hasKey=false;accList=null;render();toast('API 키를 지웠어요');return}
+ if(a==='tog'){const it=listOf(c,k).find(x=>x.id===id);if(!it)return;
+  if(k.startsWith('plan:'))it.done=!it.done;else if(c.done[k][id])delete c.done[k][id];else c.done[k][id]=true;save();render();return}
+ const l=k?listOf(c,k):null,i=l?l.findIndex(x=>x.id===id):-1;
+ if(a==='up'&&i>0){[l[i-1],l[i]]=[l[i],l[i-1]];save();render()}
+ if(a==='dn'&&i>=0&&i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];save();render()}
+ if(a==='del'&&i>=0){snap();const[x]=l.splice(i,1);save();render();toast(`'${x.t}' 삭제됨`,true)}
+ if(a==='delChar'&&state.chars.length>1){const d=state.chars.find(x=>x.id===(id||c.id));if(!d)return;snap();state.chars=state.chars.filter(x=>x.id!==d.id);if(state.cur===d.id)state.cur=state.chars[0].id;save();render();toast(`'${d.name}' 삭제됨`,true)}
+ if(a==='delPlan'){snap();const p=c.plans.find(x=>x.id===id);c.plans=c.plans.filter(x=>x.id!==id);save();render();toast(`'${p.name}' 삭제됨`,true)}
+ if(a==='clearPlan'){snap();c.plans.find(x=>x.id===id).steps.forEach(s=>s.done=false);save();render();toast('체크를 모두 해제했어요',true)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='accFilter')document.getElementById('accRows').innerHTML=accRows(e.target.value)});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),v=t.value.trim();
+ if(t.id==='importFile'){const f=t.files[0];if(!f)return;f.text().then(x=>{const st=JSON.parse(x);if(!st||!Array.isArray(st.chars)||!st.chars.length)throw 0;snap();state=st;applyResets();fillPrices();save();render();toast('가져왔어요',true)}).catch(()=>toast('데이터 형식이 맞지 않아요'));return}
+ if(a==='sumSel'){const off=new Set(state.sumOff||[]);t.checked?off.delete(t.dataset.id):off.add(t.dataset.id);state.sumOff=[...off];save();render();return}
+ if(a==='cm'||a==='ctv'||a==='ctu'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;
+  if(a==='cm'){const p=parseMeso(v);if(v&&!p){t.value=it.cm?fmt(it.cm):'';return}it.cm=p||0;t.value=p?fmt(p):''}
+  else if(a==='ctv')it.tv=Math.max(0,+v||0);else it.tu=v;
+  save();if(!edit)render();return}
+ if(a==='price'||a==='party'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;
+  if(a==='price'){const p=parseMeso(v);if(v&&!p){t.value=it.p?fmt(it.p):'';return}it.p=p;t.value=p?fmt(p):''}else it.n=+v||1;
+  save();render();return}
+ if(!a||!v)return;
+ if(a==='ren'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(it&&it.t!==v){it.t=v;save()}}
+ if(a==='charName'){const x=state.chars.find(y=>y.id===t.dataset.id)||c;if(x.name!==v){x.name=v;save();render()}}
+ if(a==='planName'){const p=c.plans.find(x=>x.id===t.dataset.id);if(p&&p.name!==v){p.name=v;save()}}
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();
+ if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
+ if(f.id==='importForm'){try{const s=JSON.parse(f.j.value);if(!s||!Array.isArray(s.chars)||!s.chars.length)throw 0;snap();state=s;applyResets();fillPrices();showImport=false;save();render();toast('가져왔어요',true)}catch{toast('데이터 형식이 맞지 않아요')}return}
+ if(f.dataset.cat){const x=CAT[+f.c.value];if(x){c[f.dataset.k].push({id:rid(),t:x.t,p:x.p});save();render()}return}
+ if(f.id==='charForm'){const n=f.n.value.trim();if(!n)return;const x=newChar(n,f.copy.checked?c:null);x.keys=keys();state.chars.push(x);state.cur=x.id;addingChar=false;save();render();return}
+ const v=(f.t&&f.t.value||'').trim();if(!v)return;
+ if(f.id==='planForm'){c.plans.push({id:rid(),name:v,steps:[]});edit=true}
+ else if(f.dataset.k){const l=listOf(c,f.dataset.k),it={id:rid(),t:v};if(f.dataset.k.startsWith('plan:'))it.done=false;l.push(it)}
+ save();render();const nf=document.querySelector(f.id==='planForm'?'.plan:last-of-type .addf input':`.addf[data-k="${f.dataset.k}"] input`);if(nf)nf.focus()});
+
+(async()=>{
+ try{const r=JSON.parse(localStorage.getItem(LS_STATE)||'null');if(r&&Array.isArray(r.chars)&&r.chars.length)state=r;setSync('이 기기에 저장됨')}
+ catch{setSync('저장된 데이터를 읽지 못했어요')}
+ hasKey=!!getKey();
+ if(applyResets()|fillPrices())save();
+ render();
+ const c=cur();
+ if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{});syncSched(c,true)}
+})();
+setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset()},60000);
+setInterval(()=>{const c=cur();if(hasKey&&c.ocid&&!busy)syncSched(c,true)},15*6e4);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('storage',e=>{if(e.key===LS_STATE&&e.newValue){try{state=JSON.parse(e.newValue);render()}catch{}}});
+}
+</script>
+</body>
+</html>
