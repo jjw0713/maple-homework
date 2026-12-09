@@ -81,6 +81,7 @@ main{padding:24px max(5vw,16px) 80px}
 .hero>.ring,.hero>.avbox{grid-row:span 2}
 .hero>.money{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 0!important;white-space:normal;overflow:visible;font-size:inherit}
 .hero>.money:empty{display:none}
+.ring b{align-content:center}.ring b small{display:block;font-size:10.5px;font-weight:600;letter-spacing:0;color:#9aa3ad;margin-top:-2px;line-height:1.2}.mbox .pc{white-space:nowrap}@media(max-width:600px){.mbox .pc{display:none}}
 .mbox{background:#ffffff0c;border:1px solid #ffffff1c;border-radius:11px;padding:7px 12px 8px;min-width:170px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline}
 .mbox .ml{grid-column:1/-1;font-size:11.5px;font-weight:500;color:#9aa3ad;display:flex;justify-content:space-between;gap:8px}
 .mbox .ml em{font-style:normal;color:#c9d6de;font-variant-numeric:tabular-nums}
@@ -302,11 +303,12 @@ async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
-const mbox=(l,g,a)=>{const r=a?Math.min(100,Math.round(g/a*100)):0;return`<div class="mbox"><span class="ml">${l}<em>${r}%</em></span><b>${esc(fmt(g))}</b><span class="mt">/ ${esc(fmt(a))}</span><i class="mbar"><i style="width:${r}%"></i></i></div>`};
+const mbox=(l,g,a,cnt)=>{const r=a?Math.min(100,Math.round(g/a*100)):0;return`<div class="mbox"><span class="ml">${l}<em>${cnt?esc(cnt)+`<span class="pc"> 처치 · ${r}%</span>`:r+'%'}</em></span><b>${esc(fmt(g))}</b><span class="mt">/ ${esc(fmt(a))}</span><i class="mbar"><i style="width:${r}%"></i></i></div>`};
 function renderMoney(){const c=cur(),el=document.getElementById('money');
  if(tab!=='boss'){el.innerHTML='';return}
  const[wg,wa]=moneyOf(c,'weekly'),[mg,ma]=moneyOf(c,'monthly');
- el.innerHTML=mbox('이번 주 수익',wg,wa)+(ma?mbox('이번 달 수익',mg,ma):'')}
+ const[wd,wn]=progress(c,'weekly'),[md,mn]=progress(c,'monthly');
+ el.innerHTML=mbox('주간 보스 수익',wg,wa,wd+'/'+wn)+(mn?mbox('월간 보스 수익',mg,ma,md+'/'+mn):'')}
 function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
 const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
 function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
@@ -382,10 +384,10 @@ function sumTab(){const cs=sel();
  return h}
 function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const[p,q]=progress(x,'weekly');d+=p;n+=q;const[u,v]=moneyOf(x,'weekly');g+=u;a+=v}
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
- document.getElementById('ringTxt').textContent=d+'/'+n;
+ document.getElementById('ringTxt').innerHTML=d+'/'+n+'<small>주간 합계</small>';
  document.getElementById('heroTitle').textContent=`선택한 캐릭터 ${cs.length}명 · 이번 주 합계`;
  const pe=document.getElementById('prof');if(pe)pe.textContent='';const av=document.getElementById('avatar');if(av)av.hidden=true;
- updateReset();{let mg=0,ma=0;for(const x of cs){const[u,v]=moneyOf(x,'monthly');mg+=u;ma+=v}document.getElementById('money').innerHTML=mbox('이번 주 수익 합계',g,a)+(ma?mbox('이번 달 수익 합계',mg,ma):'')}
+ updateReset();{let mg=0,ma=0,md=0,mn=0;for(const x of cs){const[u,v]=moneyOf(x,'monthly');mg+=u;ma+=v;const[p,q]=progress(x,'monthly');md+=p;mn+=q}document.getElementById('money').innerHTML=mbox('주간 보스 합계',g,a,d+'/'+n)+(mn?mbox('월간 보스 합계',mg,ma,md+'/'+mn):'')}
  document.getElementById('main').innerHTML=sumTab()}
 const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="party" data-k="${k}" data-id="${it.id}">${[1,2,3,4].concat(+it.n>4?[+it.n]:[]).map(n=>`<option value="${n}" ${(+it.n||1)===n?'selected':''}>${n===1?'솔로':n+'인'}</option>`).join('')}</select>`;
 function rows(c,k,numbered){const l=listOf(c,k);
@@ -430,9 +432,9 @@ function render(){
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
  if(tab==='sum'){renderSum();return}
  let d=0,n=0;const t2=tab==='info'||tab==='equip'?'boss':tab;
- if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2);
+ if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2==='boss'?'weekly':t2);
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
- document.getElementById('ringTxt').textContent=d+'/'+n;
+ document.getElementById('ringTxt').innerHTML=d+'/'+n+(t2==='boss'?'<small>주간</small>':'');
  const T=TABS.find(t=>t[0]===t2);
  document.getElementById('heroTitle').textContent=c.name+' · '+T[2]+(n&&d===n?' 끝!':'');
  const p=c.prof,av=document.getElementById('avatar');
