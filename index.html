@@ -286,7 +286,8 @@ async function loadProfile(c){if(!c.ocid)return;
  save()}
 async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c.ocid});
  const ic=u=>/^https:\/\//.test(u||'')?u:'';
- c.equip={at:Date.now(),items:(r.item_equipment||[]).map(x=>({slot:x.item_equipment_slot||x.item_equipment_part,part:x.item_equipment_part||'',name:x.item_name,icon:ic(x.item_icon),sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||'',po:[x.potential_option_1,x.potential_option_2,x.potential_option_3],ao:[x.additional_potential_option_1,x.additional_potential_option_2,x.additional_potential_option_3],up:+x.scroll_upgrade||0,upl:+x.scroll_upgradeable_count||0,hammer:x.golden_hammer_flag||''}))};
+ const mp=x=>({slot:x.item_equipment_slot||x.item_equipment_part,part:x.item_equipment_part||'',name:x.item_name,icon:ic(x.item_icon),sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||'',po:[x.potential_option_1,x.potential_option_2,x.potential_option_3],ao:[x.additional_potential_option_1,x.additional_potential_option_2,x.additional_potential_option_3],up:+x.scroll_upgrade||0,upl:+x.scroll_upgradeable_count||0,hammer:x.golden_hammer_flag||''});
+ c.equip={at:Date.now(),items:(r.item_equipment||[]).map(mp),presets:[1,2,3].map(i=>(r['item_equipment_preset_'+i]||[]).map(mp)),pno:+r.preset_no||0};
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
@@ -307,7 +308,9 @@ function fmtTime(m){m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%14
 // ---- 장비창 ----
 const EQ_LAYOUT=['반지4','','모자','','엠블렘','반지3','펜던트2','얼굴장식','','뱃지','반지2','펜던트','눈장식','귀고리','훈장','반지1','무기','상의','어깨장식','보조무기','포켓 아이템','벨트','하의','장갑','망토','예비 특수 반지','','신발','기계 심장',''];
 const GCLS={'레전드리':'gL','유니크':'gU','에픽':'gE','레어':'gR'};
-let eqSel=null,todoPlan=null;
+let eqSel=null,todoPlan=null,eqPreset=0;
+const eqList=c=>{const e=c.equip;if(!e)return[];return eqPreset&&e.presets?e.presets[eqPreset-1]||[]:e.items||[]};
+const eqStale=c=>!(c.equip&&c.equip.items&&c.equip.items.length&&c.equip.items[0].icon&&c.equip.presets);
 function equipCell(x,slot){if(!slot)return`<span class="eqc blank"></span>`;
  if(!x)return`<span class="eqc empty">${esc(slot)}</span>`;
  return`<button class="eqc ${GCLS[x.pot]||''} ${eqSel===x.slot?'on':''}" data-act="eqSel" data-id="${esc(x.slot)}" title="${esc(x.slot)} · ${esc(x.name)}">${x.icon?`<img src="${esc(x.icon)}" alt="${esc(x.name)}" loading="lazy">`:esc(x.slot)}${x.sf?`<span class="sf">★${x.sf}</span>`:''}</button>`}
@@ -320,7 +323,9 @@ function eqSuggest(x){const s=[];
 function equipTab(c){
  let h=`<div class="bar"><h2>장비</h2>${c.ocid&&hasKey?`<button class="btn" data-act="equip" ${busy?'disabled':''}>장비 불러오기</button>`:''}</div>`;
  if(!c.ocid||!hasKey)return h+`<section class="panel"><p class="note">캐릭터 정보 탭에서 API 키를 넣고 넥슨 계정 캐릭터를 연결하면 장착 장비를 볼 수 있어요.</p><div><button class="btn pri" data-act="tab" data-id="info">캐릭터 정보로 가기</button></div></section>`;
- const items=(c.equip&&c.equip.items)||[];
+ const e=c.equip||{},items=eqList(c);
+ if(e.presets)h+=`<div class="btns" style="margin-bottom:12px" role="group" aria-label="장비 프리셋">${[0,1,2,3].map(n=>`<button class="btn ${eqPreset===n?'pri':''}" data-act="eqPreset" data-id="${n}" aria-pressed="${eqPreset===n}">${n?'프리셋 '+n+(e.pno===n?' · 사용 중':''):'현재 착용'}</button>`).join('')}</div>`;
+ if(!items.length&&eqPreset&&e.presets)return h+`<p class="empty">프리셋 ${eqPreset}은 비어 있어요.</p>`;
  if(!items.length)return h+`<p class="empty">${busy?'장비를 불러오는 중이에요…':'아직 장비를 불러오지 않았어요. 위의 "장비 불러오기"를 눌러 주세요.'}</p>`;
  const by={};items.forEach(x=>by[x.slot]=x);
  if(!eqSel||!by[eqSel])eqSel=(by['무기']||items[0]).slot;
@@ -339,7 +344,8 @@ function equipTab(c){
   <form class="addf" id="todoForm" style="margin:0"><select class="field" name="pl" aria-label="넣을 성장 계획" style="flex:0 1 180px">${plans.map(p=>`<option value="${p.id}" ${p.id===todoPlan?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="__new" ${todoPlan==='__new'?'selected':''}>+ 새 목록: 장비 강화</option></select><input name="t" placeholder="할 일 (예: 22성 강화)" aria-label="할 일"><button class="btn pri">추가</button></form></div>`;
  if(linked.length)h+=`<div class="opt"><b>이 장비에 걸린 할 일</b><ul>${linked.map(([p,s])=>`<li>${s.done?'<s>':''}${esc(s.t)}${s.done?'</s>':''} <small style="color:var(--muted)">· ${esc(p.name)}</small></li>`).join('')}</ul></div>`;
  return h+`</section></div>`}
-const itemSel=(k,it)=>{const items=(cur().equip&&cur().equip.items)||[];if(!items.length&&!it.item)return'';
+const eqAll=c=>{const e=c.equip;if(!e)return[];const m=new Map();for(const x of [...(e.items||[]),...(e.presets||[]).flat()])if(!m.has(x.slot+'|'+x.name))m.set(x.slot+'|'+x.name,x);return[...m.values()]};
+const itemSel=(k,it)=>{const items=eqAll(cur());if(!items.length&&!it.item)return'';
  const v=it.item?it.item.slot+'|'+it.item.n:'';
  return`<select class="tu" style="max-width:150px" aria-label="연결할 장비" data-act="stepItem" data-k="${k}" data-id="${it.id}"><option value="">장비 연결 없음</option>${items.map(x=>{const o=x.slot+'|'+x.name;return`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(x.slot)} · ${esc(x.name)}</option>`}).join('')}${it.item&&!items.some(x=>x.slot+'|'+x.name===v)?`<option value="${esc(v)}" selected>${esc(it.item.n)}</option>`:''}</select>`};
 const costTag=it=>{const s=[it.cm?fmt(it.cm)+' 메소':'',it.tv?fmtTime(mins(it)):''].filter(Boolean).join(' · ');return s?`<span class="price">${esc(s)}</span>`:''};
@@ -453,10 +459,11 @@ async function link(c,ocid){const x=accList.find(a=>a.ocid===ocid);c.ocid=ocid;c
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
  const a=b.dataset.act,k=b.dataset.k,id=b.dataset.id,c=cur();
- if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};if(tab==='equip'&&hasKey&&c.ocid&&!(c.equip&&c.equip.items.length&&c.equip.items[0].icon)){run(()=>loadEquip(c));return}render();window.scrollTo({top:0});return}
+ if(a==='tab'){tab=id;edit=false;try{localStorage.setItem('mhw-tab',tab)}catch{};if(tab==='equip'&&hasKey&&c.ocid&&eqStale(c)){run(()=>loadEquip(c));return}render();window.scrollTo({top:0});return}
+ if(a==='eqPreset'){eqPreset=+id||0;render();return}
  if(a==='eqSel'){eqSel=id;render();return}
  if(a==='todoFill'){const f=document.getElementById('todoForm');if(f){f.t.value=b.dataset.v;f.t.focus()}return}
- if(a==='pick'){state.cur=id;save();render();const n=cur();if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
+ if(a==='pick'){state.cur=id;eqPreset=0;eqSel=null;save();render();const n=cur();if(tab==='equip'&&hasKey&&n.ocid&&eqStale(n)){run(()=>loadEquip(n));return}if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
  if(a==='edit'){edit=!edit;render();return}
  if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum'||tab==='equip')tab='boss';render();return}
  if(a==='cancelChar'){addingChar=false;render();return}
@@ -484,7 +491,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{if(e.target.id==='accFilter')document.getElementById('accRows').innerHTML=accRows(e.target.value)});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),v=t.value.trim();
  if(t.id==='importFile'){const f=t.files[0];if(!f)return;f.text().then(x=>{const st=JSON.parse(x);if(!st||!Array.isArray(st.chars)||!st.chars.length)throw 0;snap();state=st;applyResets();fillPrices();save();render();toast('가져왔어요',true)}).catch(()=>toast('데이터 형식이 맞지 않아요'));return}
- if(a==='stepItem'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;const x=((c.equip&&c.equip.items)||[]).find(q=>q.slot+'|'+q.name===t.value);if(x)it.item={n:x.name,icon:x.icon,slot:x.slot};else if(!t.value)delete it.item;save();return}
+ if(a==='stepItem'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;const x=eqAll(c).find(q=>q.slot+'|'+q.name===t.value);if(x)it.item={n:x.name,icon:x.icon,slot:x.slot};else if(!t.value)delete it.item;save();return}
  if(a==='sumSel'){const off=new Set(state.sumOff||[]);t.checked?off.delete(t.dataset.id):off.add(t.dataset.id);state.sumOff=[...off];save();render();return}
  if(a==='cm'||a==='ctv'||a==='ctu'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;
   if(a==='cm'){const p=parseMeso(v);if(v&&!p){t.value=it.cm?fmt(it.cm):'';return}it.cm=p||0;t.value=p?fmt(p):''}
@@ -500,7 +507,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();
  if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
- if(f.id==='todoForm'){const items=(c.equip&&c.equip.items)||[],x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
+ if(f.id==='todoForm'){const items=eqList(c),x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
   let p=c.plans.find(q=>q.id===f.pl.value);if(!p){p={id:rid(),name:'장비 강화',steps:[]};c.plans.push(p)}todoPlan=p.id;
   p.steps.push({id:rid(),t:x.name+' — '+v,done:false,item:{n:x.name,icon:x.icon,slot:x.slot}});save();render();toast(`'${p.name}'에 추가했어요`);return}
  if(f.id==='importForm'){try{const s=JSON.parse(f.j.value);if(!s||!Array.isArray(s.chars)||!s.chars.length)throw 0;snap();state=s;applyResets();fillPrices();showImport=false;save();render();toast('가져왔어요',true)}catch{toast('데이터 형식이 맞지 않아요')}return}
@@ -518,7 +525,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(applyResets()|fillPrices())save();
  render();
  const c=cur();
- if(hasKey&&c.ocid&&tab==='equip'&&!(c.equip&&c.equip.items.length&&c.equip.items[0].icon))run(()=>loadEquip(c));
+ if(hasKey&&c.ocid&&tab==='equip'&&eqStale(c))run(()=>loadEquip(c));
  if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{});syncSched(c,true)}
 })();
 setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset()},60000);
