@@ -91,6 +91,10 @@ main{padding:24px max(5vw,16px) 80px}
 .mbox .mt{font-size:12.5px;font-weight:500;color:#9aa3ad;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mbar{grid-column:1/-1;display:block;height:3px;border-radius:2px;background:#ffffff1a;margin-top:6px;overflow:hidden}.mbar i{display:block;height:100%;background:#c9d6de;border-radius:2px}
 @media(max-width:600px){.hero>.money{grid-column:1/-1;grid-row:auto;margin:2px 0 0!important}.hero>.ring,.hero>.avbox{grid-row:auto}.mbox{flex:1 1 0;min-width:0;padding:6px 10px 7px}.mbox b{font-size:16px}.mbox .mt{grid-column:1/-1;font-size:12px}}
+@keyframes swL{from{opacity:.35;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes swR{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.swL{animation:swL .22s ease-out}.swR{animation:swR .22s ease-out}
+@media(prefers-reduced-motion:reduce){.swL,.swR{animation:none}}
 .bar.sub{margin:22px 0 8px}.bar.sub h3{margin:0;font-size:17px;font-weight:800}.bar.sub span{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
 .bar h2{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -534,6 +538,22 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.dataset.k){const l=listOf(c,f.dataset.k),it={id:rid(),t:v};if(f.dataset.k.startsWith('plan:'))it.done=false;l.push(it)}
  save();render();const nf=document.querySelector(f.id==='planForm'?'.plan:last-of-type .addf input':`.addf[data-k="${f.dataset.k}"] input`);if(nf)nf.focus()});
 
+// ---- 스와이프: 위(검은 부분)=캐릭터, 아래(흰 부분)=탭 ----
+(()=>{let sx=0,sy=0,st=0,zone=null;
+ const skip=el=>el.closest('input,textarea,select,nav.tabs,.scroll,.chars,.eqgrid,[contenteditable]');
+ addEventListener('touchstart',e=>{zone=null;if(e.touches.length!==1)return;const t=e.target;if(skip(t))return;
+  zone=t.closest('header.top')?'char':t.closest('main')?'tab':null;const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=Date.now()},{passive:true});
+ addEventListener('touchend',e=>{if(!zone)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy,z=zone;zone=null;
+  if(Date.now()-st>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  const dir=dx<0?1:-1,anim=dir>0?'swL':'swR';
+  const play=el=>{if(!el)return;el.classList.remove('swL','swR');void el.offsetWidth;el.classList.add(anim)};
+  if(z==='char'){const i=state.chars.findIndex(x=>x.id===cur().id),n=state.chars[i+dir];if(!n)return;
+   const b=document.querySelector(`[data-act="pick"][data-id="${n.id}"]`);if(b){b.click();play(document.querySelector('.hero'))}}
+  else{const i=TABS.findIndex(t=>t[0]===tab),n=TABS[i+dir];if(!n)return;
+   const b=document.querySelector(`nav.tabs [data-act="tab"][data-id="${n[0]}"]`);if(b){b.click();play(document.getElementById('main'));
+    const nb=document.querySelector('nav.tabs .tab.on');if(nb)nb.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}}
+ },{passive:true});
+})();
 (async()=>{
  try{const r=JSON.parse(localStorage.getItem(LS_STATE)||'null');if(r&&Array.isArray(r.chars)&&r.chars.length)state=r;setSync('이 기기에 저장됨')}
  catch{setSync('저장된 데이터를 읽지 못했어요')}
