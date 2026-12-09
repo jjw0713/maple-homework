@@ -78,6 +78,16 @@ main{padding:24px max(5vw,16px) 80px}
 .chipq{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
 .iic{width:24px;height:24px;object-fit:contain;flex:none}
 @media(max-width:600px){.eqwrap{grid-template-columns:1fr}.eqgrid{grid-template-columns:repeat(5,1fr);padding:10px}.eqc{width:auto;height:auto;aspect-ratio:1}.eqc img{width:34px;height:34px}}
+.hero>.ring,.hero>.avbox{grid-row:span 2}
+.hero>.money{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 0!important;white-space:normal;overflow:visible;font-size:inherit}
+.hero>.money:empty{display:none}
+.mbox{background:#ffffff0c;border:1px solid #ffffff1c;border-radius:11px;padding:7px 12px 8px;min-width:170px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline}
+.mbox .ml{grid-column:1/-1;font-size:11.5px;font-weight:500;color:#9aa3ad;display:flex;justify-content:space-between;gap:8px}
+.mbox .ml em{font-style:normal;color:#c9d6de;font-variant-numeric:tabular-nums}
+.mbox b{font-size:18px;font-weight:800;color:#f5f6f8;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mbox .mt{font-size:12.5px;font-weight:500;color:#9aa3ad;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mbar{grid-column:1/-1;display:block;height:3px;border-radius:2px;background:#ffffff1a;margin-top:6px;overflow:hidden}.mbar i{display:block;height:100%;background:#c9d6de;border-radius:2px}
+@media(max-width:600px){.hero>.money{grid-column:1/-1;grid-row:auto;margin:2px 0 0!important}.hero>.ring,.hero>.avbox{grid-row:auto}.mbox{flex:1 1 0;min-width:0;padding:6px 10px 7px}.mbox b{font-size:16px}.mbox .mt{grid-column:1/-1;font-size:12px}}
 .bar.sub{margin:22px 0 8px}.bar.sub h3{margin:0;font-size:17px;font-weight:800}.bar.sub span{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
 .bar h2{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -162,8 +172,9 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="chars" id="chars"></div>
     <div class="hero">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#c9d6de" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringTxt">0/0</b></div>
-      <div><p class="big" id="heroTitle">오늘 숙제</p><p class="prof" id="prof"></p><p class="reset" id="resetTxt"></p><p class="money" id="money"></p></div>
+      <div><p class="big" id="heroTitle">오늘 숙제</p><p class="prof" id="prof"></p><p class="reset" id="resetTxt"></p></div>
       <div class="avbox"><img class="avatar" id="avatar" alt="" hidden></div>
+      <div class="money" id="money" aria-label="보스 수익"></div>
     </div>
   </div>
 </header>
@@ -291,10 +302,11 @@ async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
+const mbox=(l,g,a)=>{const r=a?Math.min(100,Math.round(g/a*100)):0;return`<div class="mbox"><span class="ml">${l}<em>${r}%</em></span><b>${esc(fmt(g))}</b><span class="mt">/ ${esc(fmt(a))}</span><i class="mbar"><i style="width:${r}%"></i></i></div>`};
 function renderMoney(){const c=cur(),el=document.getElementById('money');
- if(tab!=='boss'){el.textContent='';return}
+ if(tab!=='boss'){el.innerHTML='';return}
  const[wg,wa]=moneyOf(c,'weekly'),[mg,ma]=moneyOf(c,'monthly');
- el.textContent='이번 주 '+fmt(wg)+' / '+fmt(wa)+(ma?' · 이번 달 '+fmt(mg)+' / '+fmt(ma):'')+' 메소'}
+ el.innerHTML=mbox('이번 주 수익',wg,wa)+(ma?mbox('이번 달 수익',mg,ma):'')}
 function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
 const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
 function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
@@ -373,7 +385,7 @@ function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const
  document.getElementById('ringTxt').textContent=d+'/'+n;
  document.getElementById('heroTitle').textContent=`선택한 캐릭터 ${cs.length}명 · 이번 주 합계`;
  const pe=document.getElementById('prof');if(pe)pe.textContent='';const av=document.getElementById('avatar');if(av)av.hidden=true;
- updateReset();document.getElementById('money').textContent='이번 주 수익 '+fmt(g)+' / '+fmt(a)+' 메소';
+ updateReset();{let mg=0,ma=0;for(const x of cs){const[u,v]=moneyOf(x,'monthly');mg+=u;ma+=v}document.getElementById('money').innerHTML=mbox('이번 주 수익 합계',g,a)+(ma?mbox('이번 달 수익 합계',mg,ma):'')}
  document.getElementById('main').innerHTML=sumTab()}
 const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="party" data-k="${k}" data-id="${it.id}">${[1,2,3,4].concat(+it.n>4?[+it.n]:[]).map(n=>`<option value="${n}" ${(+it.n||1)===n?'selected':''}>${n===1?'솔로':n+'인'}</option>`).join('')}</select>`;
 function rows(c,k,numbered){const l=listOf(c,k);
