@@ -32,6 +32,7 @@ a{color:var(--slate);text-underline-offset:3px}
 .wrap{max-width:880px;margin:0 auto;position:relative}
 h1{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 h1 span{color:#8ea7b6;font-weight:300}
+.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rf{flex:none;display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:7px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0e;color:#e6ebef;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.rf:hover{background:#ffffff1a}.rf i{font-style:normal;font-size:15px;display:inline-block}.rf.on i{animation:rfspin .9s linear infinite}.rf.on{opacity:.8;cursor:default}.rf small{color:#9aa3ad;font-weight:500}@keyframes rfspin{to{transform:rotate(360deg)}}@media(max-width:600px){.rf span{display:none}.rf{padding:8px 10px;margin-top:0}}
 .chars{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #ffffff2e;background:#ffffff0d;color:#d9dee3;font-weight:600;display:flex;gap:8px;align-items:center;transition:background .15s,border-color .15s}
 .chip:hover{background:#ffffff1c;border-color:#ffffff55}
@@ -176,7 +177,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <header class="top">
   <div class="wrap">
-    <h1>메이플 <span>숙제 노트</span></h1>
+    <div class="toprow"><h1>메이플 <span>숙제 노트</span></h1><button class="rf" id="rfAll" data-act="syncAll" hidden><i>↻</i><span>보스 현황 새로고침</span></button></div>
     <div class="chars" id="chars"></div>
     <div class="hero">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#c9d6de" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringTxt">0/0</b></div>
@@ -295,8 +296,18 @@ async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
   for(const g of c.sched.daily){if(!g.done)continue;const it=c.daily.find(x=>{const a=norm(x.t),b=norm(g.n);return a&&b&&(a.includes(b)||b.includes(a))});
    if(it&&!c.done.daily[it.id]){c.done.daily[it.id]=true;checked++}}
   save();render();
-  if(!quiet||checked||added)toast(`${c.name}: 게임 기록을 불러왔어요`+(checked?` · ${checked}개 자동 체크`:'')+(added?` · 목록에 없던 보스 ${added}개 추가`:''));
- }catch(e){if(!quiet)toast(apiErr(e))}}
+  if(quiet!==2&&(!quiet||checked||added))toast(`${c.name}: 게임 기록을 불러왔어요`+(checked?` · ${checked}개 자동 체크`:'')+(added?` · 목록에 없던 보스 ${added}개 추가`:''));
+  return[checked,added];
+ }catch(e){if(!quiet)toast(apiErr(e));if(quiet===2)throw e}}
+let allSync=false,allAt=0;
+function rfBtn(){const b=document.getElementById('rfAll');if(!b)return;b.hidden=!(hasKey&&state.chars.some(x=>x.ocid));b.classList.toggle('on',allSync);b.title=allSync?'불러오는 중…':allAt?'마지막 새로고침: '+ago(allAt):'모든 캐릭터의 보스 현황을 게임에서 불러와요'}
+async function syncAll(quiet){if(allSync)return;const cs=state.chars.filter(x=>x.ocid);if(!hasKey||!cs.length){if(!quiet)toast('먼저 캐릭터 정보 탭에서 API 키를 저장하고 캐릭터를 연결해 주세요');return}
+ allSync=true;rfBtn();if(!quiet)for(const k of[...apiCache.keys()])if(k.includes('scheduler/'))apiCache.delete(k);
+ let ok=0,ch=0,ad=0,err=null;
+ for(const x of cs){try{const r=await syncSched(x,2);if(r){ok++;ch+=r[0];ad+=r[1]}}catch(e){err=e}}
+ allSync=false;if(ok)allAt=Date.now();rfBtn();
+ if(err&&!ok){if(!quiet)toast(apiErr(err));return}
+ if(!quiet||ch||ad)toast(`${ok}개 캐릭터 보스 현황을 불러왔어요`+(ch?` · ${ch}개 자동 체크`:'')+(ad?` · 새 보스 ${ad}개 추가`:'')+(err?` · ${cs.length-ok}개 실패`:''))}
 async function loadProfile(c){if(!c.ocid)return;
  const[b,s]=await Promise.all([api('character/basic',{ocid:c.ocid}),api('character/stat',{ocid:c.ocid}).catch(()=>null)]);
  const cp=s&&(s.final_stat||[]).find(x=>x.stat_name==='전투력');
@@ -433,7 +444,7 @@ function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map
  const l=accList.filter(x=>!q||norm(x.name+x.world+x.cls).toLowerCase().includes(q));
  return l.slice(0,60).map(x=>`<div class="acc"><div class="who"><b>${esc(x.name)}</b> <small>Lv.${+x.lv} · ${esc(x.cls)} · ${esc(x.world)}</small></div>${linked.has(x.ocid)?`<small>연결됨</small>`:`<button class="btn" data-act="linkCur" data-id="${esc(x.ocid)}">"${esc(cur().name)}"에 연결</button><button class="btn pri" data-act="linkNew" data-id="${esc(x.ocid)}">새 캐릭터로 추가</button>`}</div>`).join('')+(l.length>60?`<p class="note">${l.length-60}명 더 있어요. 위 칸에서 찾아보세요.</p>`:'')}
 
-function render(){
+function render(){rfBtn();
  const c=cur();state.cur=c.id;
  document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
@@ -490,6 +501,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='cancelChar'){addingChar=false;render();return}
  if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
  if(a==='sync'){run(()=>syncSched(c,false));return}
+ if(a==='syncAll'){syncAll(false);return}
  if(a==='accList'){run(async()=>{const r=await api('character/list',{});accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
  if(a==='linkCur'){run(()=>link(c,id));return}
  if(a==='linkNew'){const x=accList.find(v=>v.ocid===id);const n=newChar(x?x.name:'새 캐릭터',null);n.keys=keys();state.chars.push(n);state.cur=n.id;run(()=>link(n,id));return}
@@ -563,10 +575,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  render();
  const c=cur();
  if(hasKey&&c.ocid&&tab==='equip'&&eqStale(c))run(()=>loadEquip(c));
- if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{});syncSched(c,true)}
+ if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{})}
+ rfBtn();syncAll(true);
 })();
 setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset()},60000);
-setInterval(()=>{const c=cur();if(hasKey&&c.ocid&&!busy)syncSched(c,true)},15*6e4);
+setInterval(()=>{if(!busy)syncAll(true)},15*6e4);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('storage',e=>{if(e.key===LS_STATE&&e.newValue){try{state=JSON.parse(e.newValue);render()}catch{}}});
 }
