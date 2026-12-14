@@ -278,7 +278,7 @@ function findItem(list,name,diff){const n=bn(name),d=norm(kd(diff));
 async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
  try{const r=await api('scheduler/character-state',{ocid:c.ocid});
   const pick=a=>(a||[]).map(x=>({n:x.content_name,now:+x.now_count||0,max:+x.max_count||0,reg:x.registration_flag==='true',
-   done:x.type==='quest'?x.quest_state==='2':(+x.max_count>0&&+x.now_count>=+x.max_count)}));
+   done:x.type==='quest'?x.quest_state==='2':+x.max_count>0?+x.now_count>=+x.max_count:+x.now_count>0}));
   c.sched={at:Date.now(),daily:pick(r.daily_contents),weekly:pick(r.weekly_contents),bossCount:r.weekly_boss_clear_count,bossLimit:r.weekly_boss_clear_limit_count,
    bosses:(r.boss_contents||[]).map(b=>({n:b.content_name,d:kd(b.difficulty),cy:b.cycle||'',done:b.complete_flag==='true'}))};
   let added=0,checked=0;
@@ -410,7 +410,7 @@ function gameBar(c){
  const s=c.sched;
  return`<div class="panel game"><div class="bar" style="margin:0"><span>${s?`게임 기록 ${esc(ago(s.at))} 불러옴`:'아직 게임 기록을 불러오지 않았어요'}${tab==='weekly'&&s&&s.bossLimit?` · 주간 보스 처치 <b>${+s.bossCount||0}/${+s.bossLimit}</b>`:''}</span><button class="btn org" data-act="sync" ${busy?'disabled':''}>게임에서 불러오기</button></div></div>`}
 function gameList(list,title){if(!list||!list.length)return'';
- return`<h3 class="sub">${title}</h3><p class="note">게임 스케줄러 기록이라 여기서는 바꿀 수 없어요. 퀘스트·콘텐츠 기록은 접속 중이나 접속 종료 때 갱신돼요.</p><ul class="list">${list.map(g=>`<li class="row ${g.done?'on':''}"><div class="chk"><span class="box"></span><span class="t">${esc(g.n)}</span>${g.max?`<span class="price">${+g.now}/${+g.max}</span>`:''}</div></li>`).join('')}</ul>`}
+ return`<h3 class="sub">${title}</h3><p class="note">게임 스케줄러 기록이라 여기서는 바꿀 수 없어요. 퀘스트·콘텐츠 기록은 접속 중이나 접속 종료 때 갱신돼요.</p><ul class="list">${list.map(g=>`<li class="row ${g.done?'on':''}"><div class="chk"><span class="box"></span><span class="t">${esc(g.n)}</span>${g.max?`<span class="price">${+g.now}/${+g.max}</span>`:g.done?'<span class="price">완료</span>':''}</div></li>`).join('')}</ul>`}
 
 function infoTab(c){let h='';
  h+=`<section class="panel"><h3>넥슨 Open API 키</h3>${hasKey?`<p class="note">키가 이 기기 브라우저에 저장돼 있어요. 바꾸려면 새 키를 넣고 저장하세요. <button class="btn danger" data-act="delKey" style="margin-left:6px">키 지우기</button></p>`:`<p class="note"><a href="https://openapi.nexon.com/" target="_blank" rel="noopener">넥슨 Open API 사이트</a>에 게임 계정으로 로그인 → 애플리케이션 등록 → 게임은 메이플스토리 선택 → 발급된 키를 아래에 붙여 넣으세요. 키는 이 기기 브라우저에만 저장되고, 넥슨 API로만 보내져요. 기기마다 한 번씩 넣어 주세요.</p>`}
