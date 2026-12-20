@@ -63,7 +63,7 @@ nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 main{padding:24px max(5vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .eqwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
-.eqgrid{display:grid;grid-template-columns:repeat(5,60px);gap:6px;background:#14181d;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px #262d35}
+.symp{margin-top:14px}.symp .bar.sub:first-of-type{margin-top:6px}.symup{color:#2f7d4f}.symg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0 14px}.sym{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px #e3e7eb}.sym.ok{box-shadow:inset 0 0 0 2px #6fb98b}.sym.mx{opacity:.72}.sym img,.sym .ph{width:34px;height:34px;flex:none;image-rendering:pixelated;object-fit:contain}.sym .si{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:3px;align-items:baseline}.sym .si b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sym .lv{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}.sym .lv small{color:#9aa3ad;font-weight:500}.sym .mbar{grid-column:1/-1;display:block;height:5px;margin-top:2px;border-radius:9px;background:#e9edf0;overflow:hidden}.sym .mbar>i{display:block;height:100%;background:#5b7a8c;border-radius:9px}.sym.ok .mbar>i{background:#4f9a6a}@media(max-width:600px){.symg{grid-template-columns:1fr 1fr;gap:6px}.sym{padding:8px 9px;gap:7px;align-items:flex-start}.sym img,.sym .ph{width:26px;height:26px}.sym .si b{font-size:13px}.sym .lv{font-size:12px}.sym small.st{display:none}.sym .si{grid-template-columns:1fr;row-gap:2px}}.sym small{grid-column:1/-1;font-size:11.5px;color:#7b848e;font-variant-numeric:tabular-nums}.sym small.st{color:#5b6670}.eqgrid{display:grid;grid-template-columns:repeat(5,60px);gap:6px;background:#14181d;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px #262d35}
 .eqc{width:60px;height:60px;border-radius:10px;background:#1d232a;border:1.5px solid #2e3741;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;color:#5f6a75;font-size:10px;line-height:1.15;text-align:center}
 .eqc img{width:40px;height:40px;object-fit:contain}
 .eqc.empty{background:transparent;border-style:dashed;border-color:#262d35;cursor:default}
@@ -317,7 +317,13 @@ async function loadProfile(c){if(!c.ocid)return;
 async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c.ocid});
  const ic=u=>/^https:\/\//.test(u||'')?u:'';
  const mp=x=>({slot:x.item_equipment_slot||x.item_equipment_part,part:x.item_equipment_part||'',name:x.item_name,icon:ic(x.item_icon),sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||'',po:[x.potential_option_1,x.potential_option_2,x.potential_option_3],ao:[x.additional_potential_option_1,x.additional_potential_option_2,x.additional_potential_option_3],up:+x.scroll_upgrade||0,upl:+x.scroll_upgradeable_count||0,hammer:x.golden_hammer_flag||''});
- c.equip={at:Date.now(),items:(r.item_equipment||[]).map(mp),presets:[1,2,3].map(i=>(r['item_equipment_preset_'+i]||[]).map(mp)),pno:+r.preset_no||0};
+ c.equip={at:Date.now(),items:(r.item_equipment||[]).map(mp),presets:[1,2,3].map(i=>(r['item_equipment_preset_'+i]||[]).map(mp)),pno:+r.preset_no||0,sym:c.equip&&c.equip.sym};
+ try{const q=await api('character/symbol-equipment',{ocid:c.ocid});
+  c.equip.sym=(q.symbol||[]).map(x=>{const n=x.symbol_name||'',g=/^그랜드/.test(n)?'그랜드 어센틱':/^어센틱/.test(n)?'어센틱':'아케인';
+   const st=['str','dex','int','luk'].map(k=>+x['symbol_'+k]||0).reduce((a,b)=>a+b,0),hp=+x.symbol_hp||0;
+   return{n:n.split(':').pop().trim(),g,icon:ic(x.symbol_icon),lv:+x.symbol_level||0,max:g==='아케인'?20:11,force:+x.symbol_force||0,cur:+x.symbol_growth_count||0,need:+x.symbol_require_growth_count||0,
+    stat:st?'주스탯 +'+st.toLocaleString():hp?'HP +'+hp.toLocaleString():'',rate:[['경험치',x.symbol_exp_rate],['메소',x.symbol_meso_rate],['드롭',x.symbol_drop_rate]].filter(([,v])=>v&&v!=='0%').map(([k,v])=>k+' '+v).join(' · ')}})}
+ catch(e){}
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
 
@@ -342,7 +348,7 @@ const EQ_LAYOUT=['반지4','','모자','','엠블렘','반지3','펜던트2','�
 const GCLS={'레전드리':'gL','유니크':'gU','에픽':'gE','레어':'gR'};
 let eqSel=null,todoPlan=null,eqPreset=0;
 const eqList=c=>{const e=c.equip;if(!e)return[];return eqPreset&&e.presets?e.presets[eqPreset-1]||[]:e.items||[]};
-const eqStale=c=>!(c.equip&&c.equip.items&&c.equip.items.length&&c.equip.items[0].icon&&c.equip.presets);
+const eqStale=c=>!(c.equip&&c.equip.items&&c.equip.items.length&&c.equip.items[0].icon&&c.equip.presets&&c.equip.sym);
 function equipCell(x,slot){if(!slot)return`<span class="eqc blank"></span>`;
  if(!x)return`<span class="eqc empty">${esc(slot)}</span>`;
  return`<button class="eqc ${GCLS[x.pot]||''} ${eqSel===x.slot?'on':''}" data-act="eqSel" data-id="${esc(x.slot)}" title="${esc(x.slot)} · ${esc(x.name)}">${x.icon?`<img src="${esc(x.icon)}" alt="${esc(x.name)}" loading="lazy">`:esc(x.slot)}${x.sf?`<span class="sf">★${x.sf}</span>`:''}</button>`}
@@ -375,7 +381,13 @@ function equipTab(c){
  h+=`<div class="opt"><b>할 일에 추가</b><div class="btns" style="margin:8px 0">${eqSuggest(x).map(v=>`<button class="chipq" type="button" data-act="todoFill" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
   <form class="addf" id="todoForm" style="margin:0"><select class="field" name="pl" aria-label="넣을 성장 계획">${plans.map(p=>`<option value="${p.id}" ${p.id===todoPlan?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="__new" ${todoPlan==='__new'?'selected':''}>+ 새 목록: 장비 강화</option></select><input name="t" placeholder="할 일 (예: 22성 강화)" aria-label="할 일"><button class="btn pri">추가</button></form></div>`;
  if(linked.length)h+=`<div class="opt"><b>이 장비에 걸린 할 일</b><ul>${linked.map(([p,s])=>`<li>${s.done?'<s>':''}${esc(s.t)}${s.done?'</s>':''} <small style="color:var(--muted)">· ${esc(p.name)}</small></li>`).join('')}</ul></div>`;
- return h+`</section></div>`}
+ return h+`</section></div>`+symTab(c)}
+function symTab(c){const l=(c.equip&&c.equip.sym)||[];if(!l.length)return'';
+ const grp=['아케인','어센틱','그랜드 어센틱'].map(g=>[g,l.filter(x=>x.g===g)]).filter(([,a])=>a.length);
+ return`<section class="panel symp"><h3>심볼</h3>${grp.map(([g,a])=>{const f=a.reduce((t,x)=>t+x.force,0),up=a.filter(x=>x.lv<x.max&&x.need&&x.cur>=x.need).length;
+  return`<div class="bar sub"><h3>${g} 심볼</h3><span>${g==='아케인'?'아케인':'어센틱'}포스 ${f.toLocaleString()}${up?` · <b class="symup">레벨업 가능 ${up}개</b>`:''}</span></div><div class="symg">${a.map(x=>{const mx=x.lv>=x.max,ok=!mx&&x.need&&x.cur>=x.need,r=mx?100:x.need?Math.min(100,Math.round(x.cur/x.need*100)):0;
+   return`<div class="sym ${mx?'mx':''} ${ok?'ok':''}">${x.icon?`<img src="${esc(x.icon)}" alt="">`:'<span class="ph"></span>'}<div class="si"><b>${esc(x.n)}</b><span class="lv">Lv.${x.lv}<small>/${x.max}</small></span>
+    <i class="mbar"><i style="width:${r}%"></i></i><small>${mx?'MAX':ok?`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()} · 레벨업 가능`:`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()}`}</small>${x.stat||x.rate?`<small class="st">${esc([x.stat,x.rate].filter(Boolean).join(' · '))}</small>`:''}</div></div>`}).join('')}</div>`}).join('')}</section>`}
 const eqAll=c=>{const e=c.equip;if(!e)return[];const m=new Map();for(const x of [...(e.items||[]),...(e.presets||[]).flat()])if(!m.has(x.slot+'|'+x.name))m.set(x.slot+'|'+x.name,x);return[...m.values()]};
 const itemSel=(k,it)=>{const items=eqAll(cur());if(!items.length&&!it.item)return'';
  const v=it.item?it.item.slot+'|'+it.item.n:'';
