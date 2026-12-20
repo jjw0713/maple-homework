@@ -329,7 +329,7 @@ function renderMoney(){const c=cur(),el=document.getElementById('money');
  el.innerHTML=mbox('주간 보스 수익',wg,wa,wd+'/'+wn)+(mn?mbox('월간 보스 수익',mg,ma,md+'/'+mn):'')}
 function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
 const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
-function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
+function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k),dn=l.filter(it=>isDone(c,k,it)).length;if(k==='weekly'){const L=wLim(c);return[Math.min(dn,L),Math.min(l.length,L)]}return[dn,l.length]}
 
 const catOptions=k=>{const g={};CAT.forEach((x,i)=>{if(x.m!==(k==='monthly'))return;(g[x.b]=g[x.b]||[]).push(i)});
  const top=is=>Math.max(...is.map(i=>CAT[i].p));
@@ -384,10 +384,13 @@ const costTag=it=>{const s=[it.cm?fmt(it.cm)+' 메소':'',it.tv?fmtTime(mins(it)
 const costInputs=(k,it)=>`<input class="pr" aria-label="메소 비용" placeholder="메소 (예: 3억)" value="${it.cm?esc(fmt(it.cm)):''}" data-act="cm" data-k="${k}" data-id="${it.id}"><input class="tm" type="number" min="0" step="any" aria-label="시간 비용" placeholder="시간" value="${it.tv?esc(it.tv):''}" data-act="ctv" data-k="${k}" data-id="${it.id}"><select class="tu" aria-label="시간 단위" data-act="ctu" data-k="${k}" data-id="${it.id}">${Object.keys(UNIT).map(u=>`<option ${(it.tu||'시간')===u?'selected':''}>${u}</option>`).join('')}</select>`;
 function planCost(c,p){let m=0,t=0,M=0,T=0;for(const s of p.steps){M+=+s.cm||0;T+=mins(s);if(!s.done){m+=+s.cm||0;t+=mins(s)}}
  if(!M&&!T)return'';
- let wk=0;for(const it of c.weekly||[])wk+=share(it);
+ const wk=moneyOf(c,'weekly')[1];
  return`<p class="note cost">남은 비용 ${M?`<b>${esc(fmt(m))} 메소</b>`:''}${M&&T?' · ':''}${T?`<b>${esc(fmtTime(t))}</b>`:''}${m&&wk?` · 주간 보스 수익으로 약 ${Math.ceil(m/wk)}주`:''} <span>(전체 ${esc([M?fmt(M)+' 메소':'',T?fmtTime(T):''].filter(Boolean).join(' · '))})</span></p>`}
 const sel=()=>{const off=new Set(state.sumOff||[]);return state.chars.filter(c=>!off.has(c.id))};
-function moneyOf(c,k){let got=0,all=0;for(const it of c[k]||[]){all+=share(it);if(c.done[k]&&c.done[k][it.id])got+=share(it)}return[got,all]}
+const wLim=c=>+(c.sched&&c.sched.bossLimit)||12;
+const topSum=(a,n)=>a.sort((x,y)=>y-x).slice(0,n).reduce((x,y)=>x+y,0);
+function moneyOf(c,k){if(k==='weekly'){const L=wLim(c),l=c.weekly||[],d=c.done.weekly||{};return[topSum(l.filter(it=>d[it.id]).map(share),L),topSum(l.map(share),L)]}
+ let got=0,all=0;for(const it of c[k]||[]){all+=share(it);if(c.done[k]&&c.done[k][it.id])got+=share(it)}return[got,all]}
 function planLeft(c){let m=0,t=0;for(const p of c.plans||[])for(const s of p.steps)if(!s.done){m+=+s.cm||0;t+=mins(s)}return[m,t]}
 function sumTab(){const cs=sel();
  let h=`<div class="bar"><h2>전체 합산</h2></div><section class="panel"><h3>합산할 캐릭터</h3><div class="btns">${state.chars.map(c=>`<label class="pick"><input type="checkbox" data-act="sumSel" data-id="${c.id}" ${cs.includes(c)?'checked':''}><span class="pn">${esc(c.name)}</span></label>`).join('')}</div></section>`;
@@ -473,7 +476,7 @@ function render(){rfBtn();
   h+=c.plans.map(p=>{const[a,b]=progress(c,'plan:'+p.id);return`<section class="plan"><div class="bar">${edit?`<input class="field" value="${esc(p.name)}" data-act="planName" data-id="${p.id}" aria-label="목록 이름">`:`<h3>${esc(p.name)}</h3>`}<span>${a}/${b}</span></div><div class="meter"><i style="width:${b?a/b*100:0}%"></i></div>${planCost(c,p)}${rows(c,'plan:'+p.id,true)}
    ${edit?`<div class="bar"><button class="btn" data-act="clearPlan" data-id="${p.id}">체크 모두 해제</button><button class="btn danger" data-act="delPlan" data-id="${p.id}">목록 삭제</button></div>`:''}</section>`}).join('')||`<p class="empty">아직 계획이 없어요.</p>`;
   h+=`<form class="addf" id="planForm"><input name="t" placeholder="새 체크리스트 이름 (예: 아케인 심볼 순서)" aria-label="새 체크리스트"><button class="btn pri">만들기</button></form>`;
- }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
+ }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${k==='weekly'&&(c.weekly||[]).length>wLim(c)?` <small class="lim">(목록 ${(c.weekly||[]).length}개 중 비싼 ${wLim(c)}개 기준)</small>`:''}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
  if(tab==='boss'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
  m.innerHTML=h;
  if(addingChar)m.querySelector('#charForm input').focus();
