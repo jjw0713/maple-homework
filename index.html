@@ -243,7 +243,7 @@ function untilNext(kind){const d=kst(),n=new Date(Date.UTC(d.getUTCFullYear(),d.
  return (dd?dd+'일 ':'')+(dd||h?h+'시간 ':'')+(dd?'':mm+'분')}
 const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)<24?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
 
-let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
+let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
 if(!['boss','plans','equip','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
@@ -455,6 +455,7 @@ function infoTab(c){let h='';
   if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div><div class="stat"><span>전투력</span><b>${p.cp?esc(fmt(p.cp)):'-'}</b></div><div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
   h+=`<div><button class="btn" data-act="tab" data-id="equip">장비창 보기</button></div>`;
   h+=`</section>`}
+ h+=`<section class="panel"><h3>캐릭터 삭제</h3><p class="note">지금 선택한 "${esc(c.name)}" 캐릭터와 숙제 목록을 앱에서 지워요. 지운 직후에는 되돌릴 수 있어요.${state.chars.length>1?'':' 캐릭터가 하나뿐이면 지울 수 없어요.'}</p><div><button class="btn danger" data-act="delChar" data-id="${c.id}" ${state.chars.length>1?'':'disabled'}>이 캐릭터 삭제</button></div></section>`;
  h+=`<section class="panel"><h3>데이터 옮기기</h3><p class="note">다른 기기나 PC 앱의 목록을 옮길 때 써요. PC 앱 폴더의 data.json 파일을 바로 골라도 돼요. 내보내기를 누르면 데이터가 복사되고, 가져오기 칸에 붙여 넣으면 지금 목록을 덮어써요.</p><div class="btns"><button class="btn" data-act="export">내보내기 (복사)</button><button class="btn" data-act="importToggle">가져오기</button><label class="btn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>${showImport?`<form id="importForm" style="display:grid;gap:8px"><textarea class="field" name="j" placeholder="복사한 데이터를 붙여 넣으세요" aria-label="가져올 데이터"></textarea><button class="btn pri">가져오기 (지금 목록 덮어쓰기)</button></form>`:''}</section>`;
  h+=`<section class="panel"><h3>앱으로 설치</h3><p class="note">PC 크롬·엣지: 주소창 오른쪽의 설치 아이콘. 안드로이드: 메뉴 → 홈 화면에 추가. 아이폰: 공유 → 홈 화면에 추가. 숙제 목록과 API 키는 기기마다 따로 저장되니, 다른 기기로 옮길 땐 위의 내보내기·가져오기를 쓰세요.</p></section>`;
  h+=`<p class="note">Data based on NEXON Open API</p>`;
@@ -482,7 +483,7 @@ function render(){rfBtn();
  if(tab==='equip'){m.innerHTML=equipTab(c);return}
  if(tab==='info'){m.innerHTML=`<div class="bar"><h2>캐릭터 정보</h2></div>`+infoTab(c);return}
  let h=`<div class="bar"><h2>${T[1]}</h2><button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div>`;
- if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" required><label><input type="checkbox" name="copy" checked> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">만들기</button></div></form>`+h;
+ if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
  if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button></div>`).join('')}</div>`;
  if(tab!=='plans')h+=gameBar(c);
  if(tab==='boss')h+=`<p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요.</p>`;
@@ -516,8 +517,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='todoFill'){const f=document.getElementById('todoForm');if(f){f.t.value=b.dataset.v;f.t.focus()}return}
  if(a==='pick'){state.cur=id;eqPreset=0;eqSel=null;save();render();const n=cur();if(tab==='equip'&&hasKey&&n.ocid&&eqStale(n)){run(()=>loadEquip(n));return}if(n.ocid&&(!n.sched||Date.now()-n.sched.at>5*6e4))syncSched(n,true);return}
  if(a==='edit'){edit=!edit;render();return}
- if(a==='addChar'){addingChar=true;if(tab==='info'||tab==='sum'||tab==='equip')tab='boss';render();return}
- if(a==='cancelChar'){addingChar=false;render();return}
+ if(a==='addChar'){addingChar=true;addMiss=null;if(tab==='info'||tab==='sum'||tab==='equip')tab='boss';render();return}
+ if(a==='cancelChar'){addingChar=false;addMiss=null;render();return}
  if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
  if(a==='sync'){run(()=>syncSched(c,false));return}
  if(a==='syncAll'){syncAll(false);return}
@@ -564,7 +565,12 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   p.steps.push({id:rid(),t:x.name+' — '+v,done:false,item:{n:x.name,icon:x.icon,slot:x.slot}});save();render();toast(`'${p.name}'에 추가했어요`);return}
  if(f.id==='importForm'){try{const s=JSON.parse(f.j.value);if(!s||!Array.isArray(s.chars)||!s.chars.length)throw 0;snap();state=s;applyResets();fillPrices();showImport=false;save();render();toast('가져왔어요',true)}catch{toast('데이터 형식이 맞지 않아요')}return}
  if(f.dataset.cat){const x=CAT[+f.c.value];if(x){c[f.dataset.k].push({id:rid(),t:x.t,p:x.p});save();render()}return}
- if(f.id==='charForm'){const n=f.n.value.trim();if(!n)return;const x=newChar(n,f.copy.checked?c:null);x.keys=keys();state.chars.push(x);state.cur=x.id;addingChar=false;save();render();return}
+ if(f.id==='charForm'){const n=f.n.value.trim(),copy=f.copy.checked;if(!n||addBusy)return;
+  if(hasKey&&!(addMiss&&addMiss.n===n)){const b=f.querySelector('.btn.pri');addBusy=true;b.disabled=true;b.textContent='확인 중…';let miss=false;
+   try{const r=await api('id',{character_name:n});miss=!(r&&r.ocid)}catch(er){miss=er.code==='OPENAPI00004'||er.code==='OPENAPI00003'}finally{addBusy=false}
+   if(!addingChar)return;
+   if(miss){addMiss={n,copy};render();return}}
+  addMiss=null;const x=newChar(n,copy?c:null);x.keys=keys();state.chars.push(x);state.cur=x.id;addingChar=false;save();render();return}
  const v=(f.t&&f.t.value||'').trim();if(!v)return;
  if(f.id==='planForm'){c.plans.push({id:rid(),name:v,steps:[]});edit=true}
  else if(f.dataset.k){const l=listOf(c,f.dataset.k),it={id:rid(),t:v};if(f.dataset.k.startsWith('plan:'))it.done=false;l.push(it)}
