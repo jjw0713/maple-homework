@@ -188,7 +188,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   </div>
 </header>
 <nav class="tabs"><div class="wrap" id="tabs"></div></nav>
-<main><div class="wrap" id="main"></div><p class="sync" id="sync">불러오는 중…</p></main>
+<main><div class="wrap" id="wk"></div><div class="wrap" id="main"></div><p class="sync" id="sync">불러오는 중…</p></main>
 <div id="toastHost"></div>
 <script>
 {
@@ -260,7 +260,7 @@ const LS_STATE='mhw-state',LS_KEY='mhw-api-key';
 const getKey=()=>{try{return localStorage.getItem(LS_KEY)||''}catch{return ''}};
 let timer=null;
 function save(){clearTimeout(timer);timer=setTimeout(flush,300)}
-function flush(){try{localStorage.setItem(LS_STATE,JSON.stringify(state));setSync('이 기기에 저장됨')}catch{setSync('저장하지 못했어요 (브라우저 저장 공간 확인)')}}
+function flush(){try{localStorage.setItem(LS_STATE,JSON.stringify(state));setSync('이 기기에 저장됨');if(bgOn)bgSave()}catch{setSync('저장하지 못했어요 (브라우저 저장 공간 확인)')}}
 addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);flush()}});
 const API_BASE='https://open.api.nexon.com/maplestory/v1/',apiCache=new Map();let apiQ=Promise.resolve(),apiLast=0;
 async function api(p,q){const key=getKey();if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
@@ -302,12 +302,63 @@ async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
 let allSync=false,allAt=0;
 function rfBtn(){const b=document.getElementById('rfAll');if(!b)return;b.hidden=!(hasKey&&state.chars.some(x=>x.ocid));b.classList.toggle('on',allSync);b.title=allSync?'불러오는 중…':allAt?'마지막 새로고침: '+ago(allAt):'모든 캐릭터의 보스 현황을 게임에서 불러와요'}
 async function syncAll(quiet){if(allSync)return;const cs=state.chars.filter(x=>x.ocid);if(!hasKey||!cs.length){if(!quiet)toast('먼저 캐릭터 정보 탭에서 API 키를 저장하고 캐릭터를 연결해 주세요');return}
- allSync=true;rfBtn();if(!quiet)for(const k of[...apiCache.keys()])if(k.includes('scheduler/'))apiCache.delete(k);
+ allSync=true;rfBtn();const failed=new Set();if(!quiet)for(const k of[...apiCache.keys()])if(k.includes('scheduler/'))apiCache.delete(k);
  let ok=0,ch=0,ad=0,err=null;
- for(const x of cs){try{const r=await syncSched(x,2);if(r){ok++;ch+=r[0];ad+=r[1]}}catch(e){err=e}}
- allSync=false;if(ok)allAt=Date.now();rfBtn();
+ for(const x of cs){try{const r=await syncSched(x,2);if(r){ok++;ch+=r[0];ad+=r[1]}else failed.add(x.id)}catch(e){err=e;failed.add(x.id)}}
+ allSync=false;lastSync={at:Date.now(),failed};if(ok)allAt=Date.now();rfBtn();
  if(err&&!ok){if(!quiet)toast(apiErr(err));return}
  if(!quiet||ch||ad)toast(`${ok}개 캐릭터 보스 현황을 불러왔어요`+(ch?` · ${ch}개 자동 체크`:'')+(ad?` · 새 보스 ${ad}개 추가`:'')+(err?` · ${cs.length-ok}개 실패`:''))}
+// ---- 주간보스 알림: 초기화(목요일 0시 KST) 전 수요일에, 최신 기록을 먼저 불러온 뒤 알림 ----
+const LS_AL='mhw-alert',AL_H=[9,12,15,18,20,21,22,23];
+let al={on:true,h:20,last:''},alBusy=false,alShow='',alReady=false,bgOn=false,lastSync={at:0,failed:new Set()};
+const loadAl=()=>{try{Object.assign(al,JSON.parse(localStorage.getItem(LS_AL)||'{}'))}catch{}};loadAl();
+const saveAl=()=>{try{localStorage.setItem(LS_AL,JSON.stringify(al))}catch{}};
+const alWindow=()=>{const d=kst();return d.getUTCDay()===3&&d.getUTCHours()>=al.h};
+const wkRows=()=>state.chars.map(c=>{const[d,n]=progress(c,'weekly');return{name:c.name,d,n,f:lastSync.failed.has(c.id)}}).filter(x=>x.n).sort((a,b)=>(a.d>=a.n)-(b.d>=b.n));
+const wkLine=x=>`${x.name} ${x.d}/${x.n}`+(x.f?' (새로 못 불러옴)':'');
+async function wkNotify(title,body){if(!('Notification' in window)||Notification.permission!=='granted')return false;
+ const o={body,tag:'weekly-boss',renotify:true,lang:'ko'};if(IS_WEB)o.icon='icon-192.png';
+ try{const r=IS_WEB&&navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r&&r.active)await r.showNotification(title,o);else new Notification(title,o);return true}catch{return false}}
+async function wkCheck(force){if(alBusy||!alReady)return;loadAl();
+ if(!force&&(!al.on||!alWindow()||al.last===keys().weekly))return;
+ alBusy=true;
+ try{
+  while(allSync)await new Promise(r=>setTimeout(r,300));
+  if(force||Date.now()-lastSync.at>6e4){if(typeof apiCache!=='undefined')for(const k of[...apiCache.keys()])if(k.includes('scheduler/'))apiCache.delete(k);await syncAll(true)}
+  if(applyResets()){save();render()}
+  if(!force&&!alWindow())return;// 불러오는 사이 초기화 시각이 지남
+  const rows=wkRows(),left=rows.filter(x=>x.d<x.n).length;
+  if(!force){al.last=keys().weekly;saveAl()}
+  if(!left&&!force)return;
+  if(left){alShow=keys().weekly;renderWk()}
+  const sent=await wkNotify(left?`주간보스 초기화까지 ${untilNext('weekly')} · ${left}명 남음`:'주간보스를 모두 잡았어요',rows.map(wkLine).join('\n'));
+  if(force)toast(sent?'알림을 보냈어요':left?'화면 위에 표시했어요. 기기 알림은 아직 꺼져 있어요':'주간보스를 모두 잡았어요');
+ }finally{alBusy=false}}
+function renderWk(){const el=document.getElementById('wk');if(!el)return;const rows=wkRows(),left=rows.filter(x=>x.d<x.n).length;
+ if(alShow!==keys().weekly||!left){el.innerHTML='';return}
+ el.innerHTML=`<section class="panel" role="status" style="margin-bottom:16px"><div class="bar" style="margin:0"><h3>주간보스 초기화까지 ${esc(untilNext('weekly'))}</h3><button class="btn" data-act="alClose">닫기</button></div><div>${rows.map(x=>`<div>${x.d<x.n?`<b>${esc(wkLine(x))}</b>`:esc(wkLine(x))}</div>`).join('')}</div></section>`}
+function alertPanel(){const has='Notification' in window,p=has?Notification.permission:'none';
+ const st=p==='granted'?'이 기기의 알림이 허용돼 있어요.':p==='denied'?'이 기기에서 알림이 차단돼 있어요. 브라우저의 사이트 설정에서 알림을 허용해 주세요.':p==='none'?'이 브라우저는 기기 알림을 지원하지 않아요. 아이폰은 홈 화면에 추가한 앱에서만 돼요.':'아직 기기 알림을 허용하지 않아서, 지금은 앱 화면 위에만 표시돼요.';
+ return`<section class="panel"><h3>주간보스 알림</h3><p class="note">수요일에 게임 기록을 먼저 불러온 뒤, 덜 잡은 캐릭터가 있으면 "캐릭터명 10/12"처럼 알려줘요. 게임에 연결하지 않은 캐릭터는 직접 체크한 기록으로 계산해요.</p>
+  <label><input type="checkbox" data-act="alOn" ${al.on?'checked':''}> 알림 받기</label>
+  <label>수요일 <select class="field" data-act="alH" aria-label="알림 시각" style="width:auto">${AL_H.map(h=>`<option value="${h}" ${al.h===h?'selected':''}>${h}시</option>`).join('')}</select> (한국 시간)</label>
+  <p class="note">${st}</p><div class="btns">${p==='default'?'<button class="btn pri" data-act="alPerm">기기 알림 허용</button>':''}<button class="btn" data-act="alTest">지금 확인해 보기</button></div>
+  <p class="note">${AL_NOTE()}</p></section>`}
+const IS_WEB=true;
+const AL_NOTE=()=>'앱이 화면에 열려 있으면 고른 시각에 알려주고, 그 시각이 지난 뒤 열면 열자마자 알려줘요. <b>앱을 닫아 두면 알림이 확실하지 않아요.</b> '+(bgOn?'이 기기는 백그라운드 확인이 등록돼 있어서 닫아 둬도 수요일에 올 수 있어요. 다만 확인 시각은 고른 시각과 관계없이 브라우저가 정하고, 아예 안 올 수도 있어요.':'이 기기는 백그라운드 확인이 등록돼 있지 않아서 닫아 두면 오지 않아요. 안드로이드 크롬에서 홈 화면에 설치하고 알림을 허용하면 등록될 수 있어요. 아이폰은 지원하지 않아요.');
+// 앱이 닫혀 있을 때 서비스 워커가 쓸 사본(IndexedDB). 백그라운드 확인이 등록된 기기에서만 저장함
+function bgPut(v){return new Promise((ok,no)=>{const q=indexedDB.open('mhw',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);
+ q.onsuccess=()=>{const db=q.result,t=db.transaction('kv','readwrite');v?t.objectStore('kv').put(v,'bg'):t.objectStore('kv').delete('bg');t.oncomplete=()=>{db.close();ok()};t.onerror=()=>{db.close();no(t.error)}}})}
+function bgSave(){const key=getKey();
+ return bgPut(bgOn&&al.on&&key?{key,week:keys().weekly,chars:state.chars.map(c=>({name:c.name,ocid:c.ocid||'',lim:wLim(c),items:(c.weekly||[]).map(it=>({b:pb(it.t).b,done:!!c.done.weekly[it.id]}))}))}:null).catch(()=>{})}
+async function bgSetup(){let on=false;
+ try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r&&r.periodicSync){
+   if(al.on&&Notification.permission==='granted'){const p=await navigator.permissions.query({name:'periodic-background-sync'});
+    if(p.state==='granted'){await r.periodicSync.register('weekly-boss',{minInterval:12*36e5});on=true}}
+   else await r.periodicSync.unregister('weekly-boss')}}catch{}
+ bgOn=on;await bgSave();if(tab==='info'&&!edit&&!busy)render()}
 async function loadProfile(c){if(!c.ocid)return;
  const[b,s]=await Promise.all([api('character/basic',{ocid:c.ocid}),api('character/stat',{ocid:c.ocid}).catch(()=>null)]);
  const cp=s&&(s.final_stat||[]).find(x=>x.stat_name==='전투력');
@@ -455,6 +506,7 @@ function infoTab(c){let h='';
   if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div><div class="stat"><span>전투력</span><b>${p.cp?esc(fmt(p.cp)):'-'}</b></div><div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
   h+=`<div><button class="btn" data-act="tab" data-id="equip">장비창 보기</button></div>`;
   h+=`</section>`}
+ h+=alertPanel();
  h+=`<section class="panel"><h3>캐릭터 삭제</h3><p class="note">지금 선택한 "${esc(c.name)}" 캐릭터와 숙제 목록을 앱에서 지워요. 지운 직후에는 되돌릴 수 있어요.${state.chars.length>1?'':' 캐릭터가 하나뿐이면 지울 수 없어요.'}</p><div><button class="btn danger" data-act="delChar" data-id="${c.id}" ${state.chars.length>1?'':'disabled'}>이 캐릭터 삭제</button></div></section>`;
  h+=`<section class="panel"><h3>데이터 옮기기</h3><p class="note">다른 기기나 PC 앱의 목록을 옮길 때 써요. PC 앱 폴더의 data.json 파일을 바로 골라도 돼요. 내보내기를 누르면 데이터가 복사되고, 가져오기 칸에 붙여 넣으면 지금 목록을 덮어써요.</p><div class="btns"><button class="btn" data-act="export">내보내기 (복사)</button><button class="btn" data-act="importToggle">가져오기</button><label class="btn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>${showImport?`<form id="importForm" style="display:grid;gap:8px"><textarea class="field" name="j" placeholder="복사한 데이터를 붙여 넣으세요" aria-label="가져올 데이터"></textarea><button class="btn pri">가져오기 (지금 목록 덮어쓰기)</button></form>`:''}</section>`;
  h+=`<section class="panel"><h3>앱으로 설치</h3><p class="note">PC 크롬·엣지: 주소창 오른쪽의 설치 아이콘. 안드로이드: 메뉴 → 홈 화면에 추가. 아이폰: 공유 → 홈 화면에 추가. 숙제 목록과 API 키는 기기마다 따로 저장되니, 다른 기기로 옮길 땐 위의 내보내기·가져오기를 쓰세요.</p></section>`;
@@ -464,7 +516,7 @@ function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map
  const l=accList.filter(x=>!q||norm(x.name+x.world+x.cls).toLowerCase().includes(q));
  return l.slice(0,60).map(x=>`<div class="acc"><div class="who"><b>${esc(x.name)}</b> <small>Lv.${+x.lv} · ${esc(x.cls)} · ${esc(x.world)}</small></div>${linked.has(x.ocid)?`<small>연결됨</small>`:`<button class="btn" data-act="linkCur" data-id="${esc(x.ocid)}">"${esc(cur().name)}"에 연결</button><button class="btn pri" data-act="linkNew" data-id="${esc(x.ocid)}">새 캐릭터로 추가</button>`}</div>`).join('')+(l.length>60?`<p class="note">${l.length-60}명 더 있어요. 위 칸에서 찾아보세요.</p>`:'')}
 
-function render(){rfBtn();
+function render(){rfBtn();renderWk();
  const c=cur();state.cur=c.id;
  document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
@@ -486,7 +538,7 @@ function render(){rfBtn();
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
  if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button></div>`).join('')}</div>`;
  if(tab!=='plans')h+=gameBar(c);
- if(tab==='boss')h+=`<p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요.</p>`;
+ if(tab==='boss')h+=`<p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요. 초기화 전 알림은 캐릭터 정보 탭에서 설정해요.</p>`;
  if(tab==='boss')h+=`<p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p>`;
  if(tab==='plans'){
   h+=`<p class="note">순서대로 할 일을 적어 두는 곳이에요. 자동으로 초기화되지 않아요. 처음 들어 있는 두 목록은 예시예요.</p>`;
@@ -521,6 +573,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='cancelChar'){addingChar=false;addMiss=null;render();return}
  if(a==='undo'){if(undo){state=JSON.parse(undo);undo=null;save();render()}document.getElementById('toastHost').innerHTML='';return}
  if(a==='sync'){run(()=>syncSched(c,false));return}
+ if(a==='alClose'){alShow='';renderWk();return}
+ if(a==='alTest'){toast('게임 기록을 불러오는 중이에요…');wkCheck(true);return}
+ if(a==='alPerm'){Promise.resolve(Notification.requestPermission()).then(bgSetup).finally(render);return}
  if(a==='syncAll'){syncAll(false);return}
  if(a==='accList'){run(async()=>{const r=await api('character/list',{});accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
  if(a==='linkCur'){run(()=>link(c,id));return}
@@ -530,7 +585,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='unlink'){snap();delete c.ocid;delete c.prof;delete c.sched;delete c.equip;save();render();toast('연결을 해제했어요',true);return}
  if(a==='export'){navigator.clipboard.writeText(JSON.stringify(state)).then(()=>toast('데이터를 복사했어요'),()=>toast('복사하지 못했어요'));return}
  if(a==='importToggle'){showImport=!showImport;render();return}
- if(a==='delKey'){try{localStorage.removeItem(LS_KEY)}catch{}hasKey=false;accList=null;render();toast('API 키를 지웠어요');return}
+ if(a==='delKey'){try{localStorage.removeItem(LS_KEY)}catch{}bgSave();hasKey=false;accList=null;render();toast('API 키를 지웠어요');return}
  if(a==='tog'){const it=listOf(c,k).find(x=>x.id===id);if(!it)return;
   if(k.startsWith('plan:'))it.done=!it.done;else if(c.done[k][id])delete c.done[k][id];else c.done[k][id]=true;save();render();return}
  const l=k?listOf(c,k):null,i=l?l.findIndex(x=>x.id===id):-1;
@@ -545,6 +600,7 @@ document.addEventListener('input',e=>{if(e.target.id==='accFilter')document.getE
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),v=t.value.trim();
  if(t.id==='importFile'){const f=t.files[0];if(!f)return;f.text().then(x=>{const st=JSON.parse(x);if(!st||!Array.isArray(st.chars)||!st.chars.length)throw 0;snap();state=st;applyResets();fillPrices();save();render();toast('가져왔어요',true)}).catch(()=>toast('데이터 형식이 맞지 않아요'));return}
  if(a==='stepItem'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;const x=eqAll(c).find(q=>q.slot+'|'+q.name===t.value);if(x)it.item={n:x.name,icon:x.icon,slot:x.slot};else if(!t.value)delete it.item;save();return}
+ if(a==='alOn'||a==='alH'){if(a==='alOn')al.on=t.checked;else{al.h=+v;al.last=''}saveAl();bgSetup();wkCheck();return}
  if(a==='sumSel'){const off=new Set(state.sumOff||[]);t.checked?off.delete(t.dataset.id):off.add(t.dataset.id);state.sumOff=[...off];save();render();return}
  if(a==='cm'||a==='ctv'||a==='ctu'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;
   if(a==='cm'){const p=parseMeso(v);if(v&&!p){t.value=it.cm?fmt(it.cm):'';return}it.cm=p||0;t.value=p?fmt(p):''}
@@ -559,7 +615,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),
  if(a==='planName'){const p=c.plans.find(x=>x.id===t.dataset.id);if(p&&p.name!==v){p.name=v;save()}}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();
- if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
+ if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);bgSave();hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
  if(f.id==='todoForm'){const items=eqList(c),x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
   let p=c.plans.find(q=>q.id===f.pl.value);if(!p){p={id:rid(),name:'장비 강화',steps:[]};c.plans.push(p)}todoPlan=p.id;
   p.steps.push({id:rid(),t:x.name+' — '+v,done:false,item:{n:x.name,icon:x.icon,slot:x.slot}});save();render();toast(`'${p.name}'에 추가했어요`);return}
@@ -595,17 +651,18 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 (async()=>{
  try{const r=JSON.parse(localStorage.getItem(LS_STATE)||'null');if(r&&Array.isArray(r.chars)&&r.chars.length)state=r;setSync('이 기기에 저장됨')}
  catch{setSync('저장된 데이터를 읽지 못했어요')}
- hasKey=!!getKey();
+ hasKey=!!getKey();alReady=true;
  if(applyResets()|fillPrices())save();
  render();
  const c=cur();
  if(hasKey&&c.ocid&&tab==='equip'&&eqStale(c))run(()=>loadEquip(c));
  if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{})}
- rfBtn();syncAll(true);
+ rfBtn();await syncAll(true);wkCheck();
 })();
-setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset()},60000);
+setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset();renderWk();wkCheck()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wkCheck()});
 setInterval(()=>{if(!busy)syncAll(true)},15*6e4);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(bgSetup).catch(()=>{});
 addEventListener('storage',e=>{if(e.key===LS_STATE&&e.newValue){try{state=JSON.parse(e.newValue);render()}catch{}}});
 }
 </script>
