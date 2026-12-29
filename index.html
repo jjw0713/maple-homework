@@ -316,6 +316,8 @@ const saveAl=()=>{try{localStorage.setItem(LS_AL,JSON.stringify(al))}catch{}};
 const alWindow=()=>{const d=kst();return d.getUTCDay()===3&&d.getUTCHours()>=al.h};
 const wkRows=()=>state.chars.map(c=>{const[d,n]=progress(c,'weekly');return{name:c.name,d,n,f:lastSync.failed.has(c.id)}}).filter(x=>x.n).sort((a,b)=>(a.d>=a.n)-(b.d>=b.n));
 const wkLine=x=>`${x.name} ${x.d}/${x.n}`+(x.f?' (새로 못 불러옴)':'');
+// 기기 알림용 한 줄: 남은 캐릭터는 🔴와 남은 개수, 다 잡은 캐릭터는 ✅
+const wkNLine=x=>(x.d<x.n?`🔴 ${x.name}  ${x.d}/${x.n} · ${x.n-x.d}개 남음`:`✅ ${x.name}  ${x.d}/${x.n}`)+(x.f?'  ⚠️ 새로 못 불러옴':'');
 async function wkNotify(title,body){if(!('Notification' in window)||Notification.permission!=='granted')return false;
  const o={body,tag:'weekly-boss',renotify:true,lang:'ko'};if(IS_WEB)o.icon='icon-192.png';
  try{const r=IS_WEB&&navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
@@ -332,7 +334,7 @@ async function wkCheck(force){if(alBusy||!alReady)return;loadAl();
   if(!force){al.last=keys().weekly;saveAl()}
   if(!left&&!force)return;
   if(left){alShow=keys().weekly;renderWk()}
-  const sent=await wkNotify(left?`주간보스 초기화까지 ${untilNext('weekly')} · ${left}명 남음`:'주간보스를 모두 잡았어요',rows.map(wkLine).join('\n'));
+  const sent=await wkNotify(left?`주간보스 ${left}명 남음 · 초기화까지 ${untilNext('weekly')}`:'주간보스를 모두 잡았어요',rows.map(wkNLine).join('\n'));
   if(force)toast(sent?'알림을 보냈어요':left?'화면 위에 표시했어요. 기기 알림은 아직 꺼져 있어요':'주간보스를 모두 잡았어요');
  }finally{alBusy=false}}
 function renderWk(){const el=document.getElementById('wk');if(!el)return;const rows=wkRows(),left=rows.filter(x=>x.d<x.n).length;

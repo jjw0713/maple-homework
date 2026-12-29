@@ -1,5 +1,5 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 넥슨 API 응답은 캐시하지 않음.
-const C='mhw-v23',FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const C='mhw-v24',FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
@@ -18,10 +18,11 @@ async function weeklyBoss(){const d=new Date(Date.now()+9*36e5);if(d.getUTCDay()
     const n=bn(b.content_name);if(items.some(x=>x.done&&x.b===n))continue;const it=items.find(x=>x.b===n);if(it)it.done=true;else items.push({b:n,done:true})}
    await new Promise(r=>setTimeout(r,220))}catch{f=true}
   const got=new Set(items.filter(x=>x.done).map(x=>x.b)),dn=items.filter(x=>x.done).length,all=dn+items.filter(x=>!x.done&&!got.has(x.b)).length;
-  if(all)rows.push({t:`${c.name} ${Math.min(dn,lim)}/${Math.min(all,lim)}`+(f?' (새로 못 불러옴)':''),left:Math.min(dn,lim)<Math.min(all,lim)})}
+  const a=Math.min(dn,lim),n=Math.min(all,lim);
+  if(all)rows.push({t:(a<n?`🔴 ${c.name}  ${a}/${n} · ${n-a}개 남음`:`✅ ${c.name}  ${a}/${n}`)+(f?'  ⚠️ 새로 못 불러옴':''),left:a<n})}
  const left=rows.filter(x=>x.left).length;if(!left||new Date(Date.now()+9*36e5).getUTCDay()!==3)return;
  rows.sort((a,b)=>b.left-a.left);
  const quiet=d.getUTCHours()<8,o={body:rows.map(x=>x.t).join('\n'),tag:'weekly-boss',icon:'icon-192.png',lang:'ko',silent:quiet};if(!quiet)o.renotify=true;
- await self.registration.showNotification(`주간보스 초기화까지 약 ${24-d.getUTCHours()}시간 · ${left}명 남음`,o)}
+ await self.registration.showNotification(`주간보스 ${left}명 남음 · 초기화까지 약 ${24-d.getUTCHours()}시간`,o)}
 self.addEventListener('periodicsync',e=>{if(e.tag==='weekly-boss')e.waitUntil(weeklyBoss())});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});
