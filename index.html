@@ -668,6 +668,16 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  rfBtn();await syncAll(true);wkCheck();
 })();
 setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset();renderWk();wkCheck()},60000);
+// ---- 뒤로가기(취소) 버튼: 한 번에 앱이 꺼지지 않게 함 ----
+// 열린 편집·추가·가져오기 화면을 먼저 닫고, 다른 탭이면 보스 탭으로 돌아가고, 그다음엔 "한 번 더 누르면 종료" 안내 후 2초 안에 다시 누르면 종료
+{let guard=false,exitT=null;const arm=()=>{if(exitT){clearTimeout(exitT);exitT=null}if(guard)return;try{history.pushState({mhwBack:1},'');guard=true}catch{}};
+ document.addEventListener('pointerdown',arm,{capture:true});// 크롬은 사용자가 화면을 누른 뒤에 만든 기록만 뒤로가기에 씀
+ window.addEventListener('popstate',()=>{guard=false;
+  if(showImport||addingChar||edit){showImport=false;addingChar=false;addMiss=null;edit=false;render();arm();return}
+  if(tab!=='boss'){tab='boss';try{localStorage.setItem('mhw-tab',tab)}catch{};render();window.scrollTo({top:0});arm();return}
+  if(exitT)return;// 안내 후 2초 안에 또 누르면 그대로 종료됨
+  toast('한 번 더 누르면 종료돼요');exitT=setTimeout(()=>{exitT=null;const h=document.getElementById('toastHost');if(h&&h.textContent.includes('한 번 더 누르면'))h.innerHTML='';arm()},2000)});
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wkCheck()});
 setInterval(()=>{if(!busy)syncAll(true)},15*6e4);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(bgSetup).catch(()=>{});
