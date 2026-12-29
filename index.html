@@ -63,7 +63,7 @@ nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 main{padding:24px max(5vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .eqwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
-.symp{margin-top:14px}.symp .bar.sub:first-of-type{margin-top:6px}.symup{color:#2f7d4f}.sym .si small b.symup{font-size:inherit;white-space:normal;font-weight:700}.symg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0 14px}.sym{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px #e3e7eb}.sym.ok{box-shadow:inset 0 0 0 2px #6fb98b}.sym.mx{opacity:.72}.sym img,.sym .ph{width:34px;height:34px;flex:none;image-rendering:pixelated;object-fit:contain}.sym .si{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:3px;align-items:baseline}.sym .si b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sym .lv{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}.sym .lv small{color:#9aa3ad;font-weight:500}.sym .mbar{grid-column:1/-1;display:block;height:5px;margin-top:2px;border-radius:9px;background:#e9edf0;overflow:hidden}.sym .mbar>i{display:block;height:100%;background:#5b7a8c;border-radius:9px}.sym.ok .mbar>i{background:#4f9a6a}@media(max-width:600px){.symg{grid-template-columns:1fr 1fr;gap:6px}.sym{padding:8px 9px;gap:7px;align-items:flex-start}.sym img,.sym .ph{width:26px;height:26px}.sym .si b{font-size:13px}.sym .lv{font-size:12px}.sym small.st{display:none}.sym .si{grid-template-columns:1fr;row-gap:2px}}.sym small.mc{color:#5b6670}.sym small.mc b{font-size:inherit;color:#2b333b;font-weight:700}.sym .si small.mc b{white-space:nowrap}.sym small{grid-column:1/-1;font-size:11.5px;color:#7b848e;font-variant-numeric:tabular-nums}.sym small.st{color:#5b6670}.eqgrid{display:grid;grid-template-columns:repeat(5,60px);gap:6px;background:#14181d;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px #262d35}
+.symp{margin-top:14px}.symp .bar.sub:first-of-type{margin-top:6px}.symup{color:#2f7d4f}.sym .si small b.symup{font-size:inherit;white-space:normal;font-weight:700}.symg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0 14px}.sym{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px #e3e7eb}.sym.ok{box-shadow:inset 0 0 0 2px #6fb98b}.sym.mx{opacity:.72}.sym img,.sym .ph{width:34px;height:34px;flex:none;image-rendering:pixelated;object-fit:contain}.sym .si{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:3px;align-items:baseline}.sym .si b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sym .lv{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}.sym .lv small{color:#9aa3ad;font-weight:500}.sym .mbar{grid-column:1/-1;display:block;height:5px;margin-top:2px;border-radius:9px;background:#e9edf0;overflow:hidden}.sym .mbar>i{display:block;height:100%;background:#5b7a8c;border-radius:9px}.sym.ok .mbar>i{background:#4f9a6a}@media(max-width:600px){.symg{grid-template-columns:1fr 1fr;gap:6px}.sym{padding:8px 9px;gap:7px;align-items:flex-start}.sym img,.sym .ph{width:26px;height:26px}.sym .si b{font-size:13px}.sym .lv{font-size:12px}.sym small.st{display:none}.sym .si{grid-template-columns:1fr;row-gap:2px}}.sym small.mc{color:#5b6670}.sym small.mc b{font-size:inherit;color:#2b333b;font-weight:700}.sym .si small.mc b{white-space:nowrap}.sym small{grid-column:1/-1;font-size:11.5px;color:#7b848e;font-variant-numeric:tabular-nums}.sym small.st{color:#5b6670}.sym small.eta{color:#5b6670}.sym .si small.eta b{font-size:inherit;color:#2b333b;font-weight:700;white-space:nowrap}.eqgrid{display:grid;grid-template-columns:repeat(5,60px);gap:6px;background:#14181d;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px #262d35}
 .eqc{width:60px;height:60px;border-radius:10px;background:#1d232a;border:1.5px solid #2e3741;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;color:#5f6a75;font-size:10px;line-height:1.15;text-align:center}
 .eqc img{width:40px;height:40px;object-fit:contain}
 .eqc.empty{background:transparent;border-style:dashed;border-color:#262d35;cursor:default}
@@ -158,6 +158,7 @@ h3.sub{font-weight:700;font-size:15px;color:var(--muted);margin:24px 0 8px;lette
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:12.5px;color:var(--muted);font-weight:500}
+td.r b.gup,.gup{color:light-dark(#2f7d4f,#7fcf9a)}.gdn{color:light-dark(#9b3b3b,#e08a8a)}.gwk td:first-child{white-space:nowrap}
 td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .g{font-weight:600;white-space:nowrap;font-size:13px}
 .g-레전드리{color:var(--ink)}.g-유니크{color:var(--slateDeep)}.g-에픽{color:var(--slate)}.g-레어{color:var(--muted)}
@@ -227,7 +228,7 @@ const WEEKLY=['자쿰 (카오스)','매그너스 (하드)','파풀라투스 (카
 const MONTHLY=['검은 마법사 (하드)'];
 const PLANS=[['아이템 사용',['경험치 쿠폰 사용','VIP 부스터 사용','사냥 전 성장의 비약·익스트림 골드 사용','소비 아이템 인벤토리 정리']],
  ['업그레이드 순서',['장비 세트 맞추기','주력 장비 스타포스 17성','무기·보조·엠블렘 잠재능력 레전드리','에디셔널 잠재능력','심볼 레벨업','유니온·링크 스킬 정리']]];
-const TABS=[['boss','주간/월간 보스','보스'],['plans','성장 계획','성장 계획'],['equip','장비','장비'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
+const TABS=[['boss','주간/월간 보스','보스'],['grow','주간 성장','주간 성장'],['plans','성장 계획','성장 계획'],['equip','장비','장비'],['sum','전체 합산','이번 주 합계'],['info','캐릭터 정보','캐릭터 정보']];
 const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,prof:undefined,sched:undefined,equip:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
  :{id:rid(),name,daily:mk(DAILY),weekly:mk(WEEKLY),monthly:mk(MONTHLY),plans:PLANS.map(([n,s])=>({id:rid(),name:n,steps:s.map(t=>({id:rid(),t,done:false}))})),done:{daily:{},weekly:{},monthly:{}},keys:{}};
 
@@ -245,7 +246,7 @@ const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'
 
 let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false;
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
-if(!['boss','plans','equip','sum','info'].includes(tab))tab='boss';
+if(!['boss','grow','plans','equip','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
 // 시즌 보스 힐데는 목록에 두지 않음(사용자 요청): 불러오기로 추가하지 않고, 이미 있던 항목은 지움
@@ -372,15 +373,17 @@ async function loadProfile(c){if(!c.ocid)return;
  c.prof={at:Date.now(),name:b.character_name,world:b.world_name,cls:b.character_class,lv:b.character_level,exp:b.character_exp_rate,guild:b.character_guild_name,
   img:/^https:\/\//.test(b.character_image||'')?b.character_image:'',cp:cp?+cp.stat_value:0};
  save()}
+const icU=u=>/^https:\/\//.test(u||'')?u:'';
+const symGrp=n=>/^그랜드/.test(n)?'그랜드 어센틱':/^어센틱/.test(n)?'어센틱':'아케인';
+function parseSym(q){return(q&&q.symbol||[]).map(x=>{const n=x.symbol_name||'',g=symGrp(n);
+  const st=['str','dex','int','luk'].map(k=>+x['symbol_'+k]||0).reduce((a,b)=>a+b,0),hp=+x.symbol_hp||0;
+  return{n:n.split(':').pop().trim(),g,icon:icU(x.symbol_icon),lv:+x.symbol_level||0,max:g==='아케인'?20:11,force:+x.symbol_force||0,cur:+x.symbol_growth_count||0,need:+x.symbol_require_growth_count||0,
+   stat:st?'주스탯 +'+st.toLocaleString():hp?'HP +'+hp.toLocaleString():'',rate:[['경험치',x.symbol_exp_rate],['메소',x.symbol_meso_rate],['드롭',x.symbol_drop_rate]].filter(([,v])=>v&&v!=='0%').map(([k,v])=>k+' '+v).join(' · ')}})}
 async function loadEquip(c){const r=await api('character/item-equipment',{ocid:c.ocid});
  const ic=u=>/^https:\/\//.test(u||'')?u:'';
  const mp=x=>({slot:x.item_equipment_slot||x.item_equipment_part,part:x.item_equipment_part||'',name:x.item_name,icon:ic(x.item_icon),sf:+x.starforce||0,pot:x.potential_option_grade||'',add:x.additional_potential_option_grade||'',po:[x.potential_option_1,x.potential_option_2,x.potential_option_3],ao:[x.additional_potential_option_1,x.additional_potential_option_2,x.additional_potential_option_3],up:+x.scroll_upgrade||0,upl:+x.scroll_upgradeable_count||0,hammer:x.golden_hammer_flag||''});
  c.equip={at:Date.now(),items:(r.item_equipment||[]).map(mp),presets:[1,2,3].map(i=>(r['item_equipment_preset_'+i]||[]).map(mp)),pno:+r.preset_no||0,sym:c.equip&&c.equip.sym};
- try{const q=await api('character/symbol-equipment',{ocid:c.ocid});
-  c.equip.sym=(q.symbol||[]).map(x=>{const n=x.symbol_name||'',g=/^그랜드/.test(n)?'그랜드 어센틱':/^어센틱/.test(n)?'어센틱':'아케인';
-   const st=['str','dex','int','luk'].map(k=>+x['symbol_'+k]||0).reduce((a,b)=>a+b,0),hp=+x.symbol_hp||0;
-   return{n:n.split(':').pop().trim(),g,icon:ic(x.symbol_icon),lv:+x.symbol_level||0,max:g==='아케인'?20:11,force:+x.symbol_force||0,cur:+x.symbol_growth_count||0,need:+x.symbol_require_growth_count||0,
-    stat:st?'주스탯 +'+st.toLocaleString():hp?'HP +'+hp.toLocaleString():'',rate:[['경험치',x.symbol_exp_rate],['메소',x.symbol_meso_rate],['드롭',x.symbol_drop_rate]].filter(([,v])=>v&&v!=='0%').map(([k,v])=>k+' '+v).join(' · ')}})}
+ try{const q=await api('character/symbol-equipment',{ocid:c.ocid});c.equip.sym=parseSym(q)}
  catch(e){}
  save()}
 async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(apiErr(e))}busy=false;render()}
@@ -446,10 +449,124 @@ const SYMCOST={'소멸의 여로':[679,861,1162,1582,2142,2828,3654,4620,5726,69
 const symCost=(x,to)=>{const t=SYMCOST[x.n];if(!t)return null;let m=0;for(let L=x.lv;L<to;L++){if(t[L-1]==null)return null;m+=t[L-1]*1000}return m};
 function symTab(c){const l=(c.equip&&c.equip.sym)||[];if(!l.length)return'';
  const grp=['아케인','어센틱','그랜드 어센틱'].map(g=>[g,l.filter(x=>x.g===g)]).filter(([,a])=>a.length);
- return`<section class="panel symp"><h3>심볼</h3><p class="note">강화 비용은 참고값이에요 (아케인은 2026년 9월 17일 30% 인하 반영). 패치로 바뀌면 실제와 다를 수 있어요.</p>${grp.map(([g,a])=>{const f=a.reduce((t,x)=>t+x.force,0),upl=a.filter(x=>x.lv<x.max&&x.need&&x.cur>=x.need),up=upl.length,upm=upl.reduce((t,x)=>t+(symCost(x,symTo(x))||0),0);
+ return`<section class="panel symp"><h3>심볼</h3><p class="note">강화 비용은 참고값이에요 (아케인은 2026년 9월 17일 30% 인하 반영). 패치로 바뀌면 실제와 다를 수 있어요. 만렙 날짜는 어제까지 7일 동안 모은 성장치의 하루 평균으로 계산해요.</p>${grp.map(([g,a])=>{const f=a.reduce((t,x)=>t+x.force,0),upl=a.filter(x=>x.lv<x.max&&x.need&&x.cur>=x.need),up=upl.length,upm=upl.reduce((t,x)=>t+(symCost(x,symTo(x))||0),0);
   return`<div class="bar sub"><h3>${g} 심볼</h3><span>${g==='아케인'?'아케인':'어센틱'}포스 ${f.toLocaleString()}${up?` · <b class="symup">레벨업 가능 ${up}개${upm?` · ${esc(fmt(upm))}`:''}</b>`:''}</span></div><div class="symg">${a.map(x=>{const mx=x.lv>=x.max,ok=!mx&&x.need&&x.cur>=x.need,r=mx?100:x.need?Math.min(100,Math.round(x.cur/x.need*100)):0;
    return`<div class="sym ${mx?'mx':''} ${ok?'ok':''}">${x.icon?`<img src="${esc(x.icon)}" alt="">`:'<span class="ph"></span>'}<div class="si"><b>${esc(x.n)}</b><span class="lv">Lv.${x.lv}<small>/${x.max}</small></span>
-    <i class="mbar"><i style="width:${r}%"></i></i><small>${mx?'MAX':ok?`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()} · ${symTo(x)-x.lv>1?`<b class="symup">Lv.${symTo(x)}까지 ${symTo(x)-x.lv}단계 레벨업 가능</b>`:'레벨업 가능'}`:`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()}`}</small>${(()=>{if(mx)return'';const to=ok?symTo(x):x.lv+1,m=symCost(x,to);return m==null?'':`<small class="mc">${ok?(to-x.lv>1?`Lv.${to}까지 비용`:'레벨업 비용'):'다음 레벨 비용'} <b>${esc(fmt(m))}</b></small>`})()}${x.stat||x.rate?`<small class="st">${esc([x.stat,x.rate].filter(Boolean).join(' · '))}</small>`:''}</div></div>`}).join('')}</div>`}).join('')}</section>`}
+    <i class="mbar"><i style="width:${r}%"></i></i><small>${mx?'MAX':ok?`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()} · ${symTo(x)-x.lv>1?`<b class="symup">Lv.${symTo(x)}까지 ${symTo(x)-x.lv}단계 레벨업 가능</b>`:'레벨업 가능'}`:`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()}`}</small>${(()=>{if(mx)return'';const to=ok?symTo(x):x.lv+1,m=symCost(x,to);return m==null?'':`<small class="mc">${ok?(to-x.lv>1?`Lv.${to}까지 비용`:'레벨업 비용'):'다음 레벨 비용'} <b>${esc(fmt(m))}</b></small>`})()}${symEta(c,x)}${x.stat||x.rate?`<small class="st">${esc([x.stat,x.rate].filter(Boolean).join(' · '))}</small>`:''}</div></div>`}).join('')}</div>`}).join('')}</section>`}
+// ---- 주간 성장·심볼 진행도·이번 주 강화 내역 ----
+// 넥슨 API의 과거 일자 조회를 써요: 12/22 기록 = 22일 하루가 끝났을 때 상태, 전날 기록은 다음날 오전 2시부터 조회돼요.
+// 불러온 과거 기록은 바뀌지 않으니 이 기기(mhw-cache)에 저장해 두고 다시 부르지 않아요.
+const LS_CACHE='mhw-cache';let cache={snap:{},sym:{},hist:{}};
+try{const r=JSON.parse(localStorage.getItem(LS_CACHE)||'null');if(r&&typeof r==='object')cache={snap:r.snap||{},sym:r.sym||{},hist:r.hist||{},histWeek:r.histWeek,histAt:r.histAt,histErr:r.histErr}}catch{}
+const dAdd=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
+const today=()=>ymd(kst());
+const lastDay=()=>dAdd(today(),kst().getUTCHours()<2?-2:-1);// 조회 가능한 가장 최근 일자
+const weekBase=()=>dAdd(keys().weekly,-1);// 이번 주가 시작되기 직전(수요일) 기록
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
+function saveCache(){const t=today();
+ for(const[m,keep]of[[cache.snap,70],[cache.sym,10]])for(const o of Object.keys(m))for(const d of Object.keys(m[o]))if(d<dAdd(t,-keep))delete m[o][d];
+ for(const d of Object.keys(cache.hist))if(d<dAdd(t,-14))delete cache.hist[d];
+ try{localStorage.setItem(LS_CACHE,JSON.stringify(cache))}catch{}}
+// 레벨·경험치·전투력 기록 (없던 캐릭터면 null)
+async function snapAt(c,date){const m=cache.snap[c.ocid]||(cache.snap[c.ocid]={});if(date in m)return m[date];
+ const b=await api('character/basic',{ocid:c.ocid,date});let v=null;
+ if(b&&b.character_level){const s=await api('character/stat',{ocid:c.ocid,date}).catch(()=>null),cp=s&&(s.final_stat||[]).find(x=>x.stat_name==='전투력');
+  v={lv:+b.character_level,exp:parseFloat(b.character_exp_rate)||0,cp:cp?+cp.stat_value:0}}
+ m[date]=v;saveCache();return v}
+// 레벨이 오르면 경험치 %를 이어서 더함 (Lv.285 80% → Lv.286 20% = +40%)
+const lvp=x=>(+x.lv||0)*100+(parseFloat(x.exp)||0);
+const sgn=(n,f)=>(n>0?'+':n<0?'−':'±')+f(Math.abs(n));
+const pct=n=>sgn(n,v=>v.toFixed(2)+'%');
+const growBetween=(a,b)=>a&&b&&b.lv?{lv:b.lv-a.lv,ex:lvp(b)-lvp(a),cp:a.cp&&b.cp?b.cp-a.cp:null,a,b}:null;
+// 이번 주가 시작되기 전에 불러온 캐릭터 정보는 비교에 쓰지 않음
+const liveOf=x=>x.prof&&x.prof.at>=Date.parse(keys().weekly+'T00:00:00+09:00')?x.prof:null;
+const growNow=c=>c.ocid?growBetween((cache.snap[c.ocid]||{})[weekBase()],liveOf(c)):null;
+const gCells=(g,miss)=>!g?`<td class="r" colspan="3" style="color:var(--muted)">${esc(miss)}</td>`:
+ `<td class="r">${g.lv?`Lv.${g.a.lv}→<b>${g.b.lv}</b>`:`Lv.${g.b.lv}`}</td><td class="r"><b class="${g.ex>0?'gup':''}">${esc(pct(g.ex))}</b></td><td class="r">${g.cp==null?'-':`<span class="${g.cp>0?'gup':g.cp<0?'gdn':''}">${esc(sgn(g.cp,fmt))}</span>`}</td>`;
+function snapMiss(x,d,live){if(d>lastDay())return'목요일 오전 2시부터 계산돼요';const m=cache.snap[x.ocid]||{};
+ if(!(d in m))return gFail.has(x.ocid+'|'+d)?'불러오지 못했어요':'불러오는 중…';if(!m[d])return'그때 기록이 없어요';if(live&&!liveOf(x))return gFail.has(x.ocid+'|prof')?'캐릭터 정보를 불러오지 못했어요':'캐릭터 정보를 불러오는 중…';return'-'}
+function growPanel(){const cs=state.chars.filter(x=>x.ocid),wb=weekBase();
+ const at=Math.min(...cs.map(x=>x.prof?x.prof.at:Date.now()));
+ return`<section class="panel"><h3>이번 주 성장</h3><p class="note">목요일 0시 초기화 직전 기록과 지금 정보를 비교해요. 레벨이 오르면 경험치 %를 이어서 더해요(80% → 다음 레벨 20%면 +40%). 지금 정보는 ${esc(ago(at))} 기준이고, 게임 정보는 평균 15분 늦게 반영돼요.</p>
+  <div class="scroll"><table><thead><tr><th>캐릭터</th><th class="r">레벨</th><th class="r">경험치</th><th class="r">전투력</th></tr></thead><tbody>${cs.map(x=>{const s=(cache.snap[x.ocid]||{})[wb],g=growBetween(s,liveOf(x));
+   return`<tr><td class="nmcell" title="${esc(x.name)}">${esc(x.name)}</td>${gCells(g,snapMiss(x,wb,true))}</tr>`}).join('')}</tbody></table></div>${state.chars.length>cs.length?'<p class="note">게임에 연결한 캐릭터만 보여요.</p>':''}</section>`}
+function weeksPanel(c){if(!c.ocid)return'';const wb=weekBase(),m=cache.snap[c.ocid]||{};
+ const rows=[0,1,2,3,4].map(i=>{const a=dAdd(wb,-7*i),b=i?dAdd(wb,-7*(i-1)):null,g=growBetween(m[a],b?m[b]:liveOf(c));
+  return`<tr><td>${i?`${md(dAdd(a,1))}~${md(b)}`:'이번 주'}</td>${gCells(g,b&&!(b in m)?snapMiss(c,b):snapMiss(c,a,!b))}</tr>`}).join('');
+ return`<section class="panel"><h3>${esc(c.name)} · 최근 5주</h3><p class="note">한 주는 목요일부터 수요일까지예요.</p><div class="scroll"><table class="gwk"><thead><tr><th>주</th><th class="r">레벨</th><th class="r">경험치</th><th class="r">전투력</th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
+
+// 심볼: 어제까지 7일 동안 모은 성장치의 하루 평균으로 만렙까지 남은 날 계산
+const symNeed=(g,L)=>g==='아케인'?L*L+11:9*L*L+20*L;
+const symTot=(g,lv,cur)=>{let t=+cur||0;for(let L=1;L<lv;L++)t+=symNeed(g,L);return t};
+const symDays=()=>{const d1=lastDay();return[dAdd(d1,-7),d1]};
+async function symAt(c,date){const m=cache.sym[c.ocid]||(cache.sym[c.ocid]={});if(date in m)return m[date];
+ const l=parseSym(await api('character/symbol-equipment',{ocid:c.ocid,date})).map(x=>({n:x.n,g:x.g,lv:x.lv,cur:x.cur}));
+ m[date]=l.length?l:null;saveCache();return m[date]}
+async function loadSymNow(c){const q=await api('character/symbol-equipment',{ocid:c.ocid});c.equip=c.equip||{};c.equip.sym=parseSym(q);save()}
+function symRate(c,x){const m=cache.sym[c.ocid]||{},[d0,d1]=symDays();if(!(d0 in m)||!(d1 in m))return undefined;
+ const a=(m[d0]||[]).find(y=>y.n===x.n),b=(m[d1]||[]).find(y=>y.n===x.n);if(!a||!b)return null;
+ return Math.max(0,(symTot(x.g,b.lv,b.cur)-symTot(x.g,a.lv,a.cur))/7)}
+function symEta(c,x){if(x.lv>=x.max)return'';const left=symTot(x.g,x.max,0)-symTot(x.g,x.lv,x.cur);
+ if(left<=0)return`<small class="eta">만렙까지 필요한 성장치를 다 모았어요</small>`;
+ const r=symRate(c,x);if(r===undefined)return'';
+ if(r===null)return`<small class="eta">7일 전 기록이 없어서 만렙 날짜는 아직 못 세요</small>`;
+ if(!r)return`<small class="eta">최근 7일 동안 성장치가 늘지 않았어요 · 만렙까지 ${left.toLocaleString()} 남음</small>`;
+ const d=Math.ceil(left/r),e=dAdd(today(),d);
+ return`<small class="eta">만렙까지 약 <b>${d.toLocaleString()}일</b> (${d>300?e.slice(0,4)+'년 ':''}${+e.slice(5,7)}월 ${+e.slice(8)}일) · 하루 평균 +${r>=10?Math.round(r):r.toFixed(1)}</small>`}
+
+// 이번 주 강화 내역: API 키를 만든 계정의 스타포스·큐브·메소 잠재능력 재설정 기록 (계정 단위)
+const HT=[['history/starforce','starforce_history','sf'],['history/cube','cube_history','cu'],['history/potential','potential_history','po']];
+const dayEnd=d=>Date.parse(d+'T00:00:00+09:00')+864e5;
+const hNew=()=>({sf:0,ok:0,boom:0,re:0,up:0,si:{},ri:{},rt:{}});
+async function histDay(date){const h=cache.hist[date];if(h&&h.done)return h;const ch={};
+ for(const[p,key,t]of HT){let q={count:1000,date};
+  for(let i=0;i<30;i++){const r=await api(p,q)||{};
+   for(const x of r[key]||[]){const o=ch[x.character_name||'(이름 없음)']||(ch[x.character_name||'(이름 없음)']=hNew()),it=x.target_item||'',res=String(x.item_upgrade_result||'');
+    if(t==='sf'){o.sf++;if(/성공/.test(res))o.ok++;if(/파괴/.test(res))o.boom++;if(it)o.si[it]=(o.si[it]||0)+1}
+    else{o.re++;if(/상승/.test(res))o.up++;const ty=t==='cu'?(x.cube_type||'큐브'):'메소 재설정'+(x.potential_type?' · '+x.potential_type:'');o.rt[ty]=(o.rt[ty]||0)+1;if(it)o.ri[it]=(o.ri[it]||0)+1}}
+   if(!r.next_cursor)break;q={count:1000,cursor:r.next_cursor}}}
+ return cache.hist[date]={at:Date.now(),done:Date.now()>dayEnd(date)+40*6e4,ch}}
+let histBusy=false;
+async function loadHist(loud){if(histBusy||!hasKey)return;histBusy=true;if(tab==='grow')render();let err=null;const w=keys().weekly;
+ try{for(let d=w;d<=today();d=dAdd(d,1)){try{await histDay(d)}catch(e){err=e;if(['NO_KEY','NET','OPENAPI00005','OPENAPI00007'].includes(e.code))break}}}
+ finally{histBusy=false;cache.histWeek=w;cache.histAt=Date.now();cache.histErr=err?apiErr(err):'';saveCache()}
+ if(tab==='grow')render();if(err&&loud)toast(apiErr(err))}
+function histAgg(){const A={};for(let d=keys().weekly;d<=today();d=dAdd(d,1)){const h=cache.hist[d];if(!h)continue;
+  for(const[n,v]of Object.entries(h.ch)){const a=A[n]||(A[n]=hNew());for(const k of['sf','ok','boom','re','up'])a[k]+=v[k];for(const k of['si','ri','rt'])for(const[i,x]of Object.entries(v[k]))a[k][i]=(a[k][i]||0)+x}}
+ return A}
+const topList=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>`${esc(k)} ${v.toLocaleString()}회`).join(' · ');
+function histPanel(c){const A=histAgg(),names=Object.keys(A).sort((a,b)=>(A[b].sf+A[b].re)-(A[a].sf+A[a].re)),thisWk=cache.histWeek===keys().weekly;
+ let h=`<section class="panel"><div class="bar" style="margin:0"><h3>이번 주 강화 내역</h3><button class="btn" data-act="histRf" ${histBusy?'disabled':''}>${histBusy?'불러오는 중…':'다시 불러오기'}</button></div><p class="note">목요일 0시부터 지금까지 API 키를 만든 넥슨 계정에서 쓴 스타포스·큐브·메소 잠재능력 재설정 횟수예요. 강화 기록은 최대 30분 늦게 반영돼요.${thisWk&&cache.histAt?' · '+esc(ago(cache.histAt))+' 불러옴':''}</p>${thisWk&&cache.histErr?`<p class="note"><b>일부를 불러오지 못했어요: ${esc(cache.histErr)}</b></p>`:''}`;
+ if(!names.length)return h+`<p class="note">${histBusy?'불러오는 중이에요…':thisWk?'이번 주에는 강화 기록이 없어요.':'아직 불러오지 않았어요.'}</p></section>`;
+ const T=hNew();for(const n of names)for(const k of['sf','ok','boom','re','up'])T[k]+=A[n][k];
+ h+=`<div class="stats"><div class="stat"><span>스타포스</span><b>${T.sf.toLocaleString()}회</b><span>성공 ${T.ok.toLocaleString()} · 파괴 ${T.boom.toLocaleString()}</span></div><div class="stat"><span>잠재능력 재설정</span><b>${T.re.toLocaleString()}회</b><span>등급 상승 ${T.up.toLocaleString()}</span></div></div>`;
+ h+=`<div class="scroll"><table><thead><tr><th>캐릭터</th><th class="r">스타포스</th><th class="r">파괴</th><th class="r">잠재 재설정</th><th class="r">등급 상승</th></tr></thead><tbody>${names.map(n=>{const a=A[n];return`<tr><td class="nmcell" title="${esc(n)}">${esc(n)}</td><td class="r">${a.sf.toLocaleString()}</td><td class="r">${a.boom?`<span class="gdn">${a.boom}</span>`:0}</td><td class="r">${a.re.toLocaleString()}</td><td class="r">${a.up}</td></tr>`}).join('')}</tbody></table></div>`;
+ const me=A[(c.prof&&c.prof.name)||c.name];
+ if(me)h+=`<div class="opt"><b>${esc((c.prof&&c.prof.name)||c.name)}</b><ul>${me.sf?`<li>스타포스 많이 한 장비: ${topList(me.si,3)}</li>`:''}${me.re?`<li>재설정 종류: ${topList(me.rt,4)}</li><li>재설정 많이 한 장비: ${topList(me.ri,3)}</li>`:''}</ul></div>`;
+ return h+`</section>`}
+
+function growTab(c){const linked=state.chars.some(x=>x.ocid);
+ let h=`<div class="bar"><h2>주간 성장</h2>${hasKey&&linked?`<button class="btn" data-act="growRf" ${busy?'disabled':''}>새로고침</button>`:''}</div>`;
+ if(!hasKey||!linked)return h+`<section class="panel"><p class="note">캐릭터 정보 탭에서 API 키를 넣고 넥슨 계정 캐릭터를 연결하면 주간 성장, 심볼 진행도, 이번 주 강화 내역을 볼 수 있어요.</p><div><button class="btn pri" data-act="tab" data-id="info">캐릭터 정보로 가기</button></div></section>`;
+ h+=growPanel()+weeksPanel(c);
+ if(c.ocid)h+=symTab(c)||`<section class="panel"><h3>심볼</h3><p class="note">${gFail.has(c.ocid+'|sym')?'심볼 정보를 불러오지 못했어요.':'심볼 정보를 불러오는 중이에요…'}</p></section>`;
+ return h+histPanel(c)}
+
+// 필요한 기록만 차례로 불러옴. 실패한 건 다시 시도하지 않음(새로고침 버튼으로 다시)
+const gFail=new Set();let gRun=false,gStop=0;
+async function growKick(){if(gRun||!hasKey||Date.now()-gStop<3e5)return;const c=cur(),jobs=[],ld=lastDay(),wb=weekBase();
+ const tryJob=(id,fn)=>{if(!gFail.has(id))jobs.push(()=>fn().catch(e=>{gFail.add(id);throw e}))};
+ const snapJob=(x,d)=>{if(d<=ld&&!(d in(cache.snap[x.ocid]||{})))tryJob(x.ocid+'|'+d,()=>snapAt(x,d))};
+ const symJobs=()=>{for(const d of symDays())if(!(d in(cache.sym[c.ocid]||{})))tryJob(c.ocid+'|s'+d,()=>symAt(c,d))};
+ if(c.ocid)snapJob(c,wb);
+ if(tab==='grow'){if(c.ocid){if(!(c.equip&&c.equip.sym))tryJob(c.ocid+'|sym',()=>loadSymNow(c));symJobs();for(let i=1;i<=4;i++)snapJob(c,dAdd(wb,-7*i))}
+  for(const x of state.chars)if(x.ocid){snapJob(x,wb);if(!x.prof||Date.now()-x.prof.at>30*6e4)tryJob(x.ocid+'|prof',()=>loadProfile(x))}
+  if(cache.histWeek!==keys().weekly&&!histBusy)jobs.push(()=>loadHist(false))}
+ if(tab==='equip'&&c.ocid&&c.equip&&c.equip.sym&&c.equip.sym.length)symJobs();
+ if(!jobs.length)return;
+ gRun=true;try{for(const j of jobs){try{await j()}catch(e){if(['NO_KEY','NET','OPENAPI00005','OPENAPI00007','OPENAPI00010','OPENAPI00011'].includes(e.code)){gStop=Date.now();break}}}}
+ finally{gRun=false}
+ if(!edit&&!busy)render()}
 const eqAll=c=>{const e=c.equip;if(!e)return[];const m=new Map();for(const x of [...(e.items||[]),...(e.presets||[]).flat()])if(!m.has(x.slot+'|'+x.name))m.set(x.slot+'|'+x.name,x);return[...m.values()]};
 const itemSel=(k,it)=>{const items=eqAll(cur());if(!items.length&&!it.item)return'';
  const v=it.item?it.item.slot+'|'+it.item.n:'';
@@ -523,23 +640,24 @@ function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map
  const l=accList.filter(x=>!q||norm(x.name+x.world+x.cls).toLowerCase().includes(q));
  return l.slice(0,60).map(x=>`<div class="acc"><div class="who"><b>${esc(x.name)}</b> <small>Lv.${+x.lv} · ${esc(x.cls)} · ${esc(x.world)}</small></div>${linked.has(x.ocid)?`<small>연결됨</small>`:`<button class="btn" data-act="linkCur" data-id="${esc(x.ocid)}">"${esc(cur().name)}"에 연결</button><button class="btn pri" data-act="linkNew" data-id="${esc(x.ocid)}">새 캐릭터로 추가</button>`}</div>`).join('')+(l.length>60?`<p class="note">${l.length-60}명 더 있어요. 위 칸에서 찾아보세요.</p>`:'')}
 
-function render(){rfBtn();renderWk();
+function render(){rfBtn();renderWk();queueMicrotask(growKick);
  const c=cur();state.cur=c.id;
  document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
  if(tab==='sum'){renderSum();return}
- let d=0,n=0;const t2=tab==='info'||tab==='equip'?'boss':tab;
+ let d=0,n=0;const t2=tab==='info'||tab==='equip'||tab==='grow'?'boss':tab;
  if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2==='boss'?'weekly':t2);
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
  document.getElementById('ringTxt').innerHTML=d+'/'+n+(t2==='boss'?'<small>주간</small>':'');
  const T=TABS.find(t=>t[0]===t2);
  document.getElementById('heroTitle').textContent=c.name+' · '+T[2]+(n&&d===n?' 끝!':'');
  const p=c.prof,av=document.getElementById('avatar');
- document.getElementById('prof').innerHTML=p?`${esc(`Lv.${p.lv} ${p.cls} · ${p.world}`)}${p.cp?`<span class="cp">전투력 ${esc(fmt(p.cp))}</span>`:''}`:'';
+ {const g=growNow(c),gx=g?` · 이번 주 ${pct(g.ex)}`:'';document.getElementById('prof').innerHTML=p?`${esc(`Lv.${p.lv} ${p.cls} · ${p.world}`)}${p.cp||gx?`<span class="cp">${p.cp?'전투력 '+esc(fmt(p.cp)):''}${esc(p.cp?gx:gx.slice(3))}</span>`:''}`:''}
  if(p&&p.img){av.src=p.img;av.hidden=false}else av.hidden=true;
  updateReset();renderMoney();
  const m=document.getElementById('main');
  if(tab==='equip'){m.innerHTML=equipTab(c);return}
+ if(tab==='grow'){m.innerHTML=growTab(c);return}
  if(tab==='info'){m.innerHTML=`<div class="bar"><h2>캐릭터 정보</h2></div>`+infoTab(c);return}
  let h=`<div class="bar"><h2>${T[1]}</h2><button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div>`;
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
@@ -584,6 +702,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='alTest'){toast('게임 기록을 불러오는 중이에요…');wkCheck(true);return}
  if(a==='alPerm'){Promise.resolve(Notification.requestPermission()).then(bgSetup).finally(render);return}
  if(a==='syncAll'){syncAll(false);return}
+ if(a==='growRf'){gFail.clear();gStop=0;run(async()=>{for(const x of state.chars)if(x.ocid)await loadProfile(x);if(c.ocid)await loadSymNow(c)}).then(()=>loadHist(true));return}
+ if(a==='histRf'){loadHist(false);return}
  if(a==='accList'){run(async()=>{const r=await api('character/list',{});accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
  if(a==='linkCur'){run(()=>link(c,id));return}
  if(a==='linkNew'){const x=accList.find(v=>v.ocid===id);const n=newChar(x?x.name:'새 캐릭터',null);n.keys=keys();state.chars.push(n);state.cur=n.id;run(()=>link(n,id));return}
