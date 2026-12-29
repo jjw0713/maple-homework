@@ -248,8 +248,11 @@ try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
 if(!['boss','plans','equip','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
+// 시즌 보스 힐데는 목록에 두지 않음(사용자 요청): 불러오기로 추가하지 않고, 이미 있던 항목은 지움
+const isHilde=n=>/힐데/.test(norm(n));
 function applyResets(){const k=keys();let changed=false;
  for(const c of state.chars){c.keys=c.keys||{};c.done=c.done||{daily:{},weekly:{},monthly:{}};
+  for(const t of ['weekly','monthly'])if(Array.isArray(c[t])&&c[t].some(it=>isHilde(it.t))){c[t]=c[t].filter(it=>{if(!isHilde(it.t))return true;if(c.done[t])delete c.done[t][it.id];return false});changed=true}
   for(const t of ['daily','weekly','monthly'])if(c.keys[t]!==k[t]){if(c.keys[t])c.done[t]={};c.keys[t]=k[t];changed=true}}
  return changed}
 
@@ -283,7 +286,7 @@ async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
   c.sched={at:Date.now(),daily:pick(r.daily_contents),weekly:pick(r.weekly_contents),bossCount:r.weekly_boss_clear_count,bossLimit:r.weekly_boss_clear_limit_count,
    bosses:(r.boss_contents||[]).map(b=>({n:b.content_name,d:kd(b.difficulty),cy:b.cycle||'',done:b.complete_flag==='true'}))};
   let added=0,checked=0;
-  for(const b of c.sched.bosses){if(!b.done||/daily/i.test(b.cy))continue;
+  for(const b of c.sched.bosses){if(!b.done||/daily/i.test(b.cy)||isHilde(b.n))continue;
    const kind=(/month|월/i.test(b.cy)||b.n.includes('검은 마법사'))?'monthly':'weekly';
    const cat=catFind(b.n,b.d),t=cat?cat.t:(b.d?`${b.n} (${b.d})`:b.n);
    let it=findItem(c[kind],b.n,b.d);

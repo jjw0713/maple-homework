@@ -1,5 +1,5 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 넥슨 API 응답은 캐시하지 않음.
-const C='mhw-v26',FILES=['./','index.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const C='mhw-v27',FILES=['./','index.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
@@ -16,10 +16,10 @@ async function weeklyBoss(){const d=new Date(Date.now()+9*36e5),today=d.toISOStr
  const s=await bgGet();if(!s||!s.key)return;
  const days=Array.isArray(s.days)?s.days:[3];if(!days.includes(d.getUTCDay())||await kvGet('bglast')===today)return;
  const w=new Date(d);w.setUTCDate(d.getUTCDate()-((d.getUTCDay()+3)%7));const same=s.week===w.toISOString().slice(0,10),rows=[];
- for(const c of s.chars){const items=c.items.map(x=>({b:x.b,done:same&&x.done}));let lim=c.lim,f=false;
+ for(const c of s.chars){const items=c.items.filter(x=>!String(x.b).includes('힐데')).map(x=>({b:x.b,done:same&&x.done}));let lim=c.lim,f=false;
   if(c.ocid)try{const r=await fetch('https://open.api.nexon.com/maplestory/v1/scheduler/character-state?'+new URLSearchParams({ocid:c.ocid}),{headers:{'x-nxopen-api-key':s.key}});
    if(!r.ok)throw 0;const j=await r.json();lim=+j.weekly_boss_clear_limit_count||lim;
-   for(const b of j.boss_contents||[]){if(b.complete_flag!=='true'||/daily|month|월/i.test(b.cycle||'')||String(b.content_name).includes('검은 마법사'))continue;
+   for(const b of j.boss_contents||[]){if(b.complete_flag!=='true'||/daily|month|월/i.test(b.cycle||'')||String(b.content_name).includes('검은 마법사')||String(b.content_name).includes('힐데'))continue;// 힐데는 목록에서 뺌
     const n=bn(b.content_name);if(items.some(x=>x.done&&x.b===n))continue;const it=items.find(x=>x.b===n);if(it)it.done=true;else items.push({b:n,done:true})}
    await new Promise(r=>setTimeout(r,220))}catch{f=true}
   const got=new Set(items.filter(x=>x.done).map(x=>x.b)),dn=items.filter(x=>x.done).length,all=dn+items.filter(x=>!x.done&&!got.has(x.b)).length;
