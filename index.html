@@ -410,7 +410,7 @@ async function loadProfile(c){if(!c.ocid)return;
  const cp=s&&(s.final_stat||[]).find(x=>x.stat_name==='전투력');
  c.prof={at:Date.now(),name:b.character_name,world:b.world_name,cls:b.character_class,lv:b.character_level,exp:b.character_exp_rate,guild:b.character_guild_name,
   img:/^https:\/\//.test(b.character_image||'')?b.character_image:'',cp:cp?+cp.stat_value:0};
- save()}
+ cpSeen(c,c.prof.cp);save()}
 const icU=u=>/^https:\/\//.test(u||'')?u:'';
 const symGrp=n=>/^그랜드/.test(n)?'그랜드 어센틱':/^어센틱/.test(n)?'어센틱':'아케인';
 function parseSym(q){return(q&&q.symbol||[]).map(x=>{const n=x.symbol_name||'',g=symGrp(n);
@@ -494,15 +494,15 @@ function symTab(c){const l=(c.equip&&c.equip.sym)||[];if(!l.length)return'';
 // ---- 주간 성장·심볼 진행도·이번 주 강화 내역 ----
 // 넥슨 API의 과거 일자 조회를 써요: 12/22 기록 = 22일 하루가 끝났을 때 상태, 전날 기록은 다음날 오전 2시부터 조회돼요.
 // 불러온 과거 기록은 바뀌지 않으니 이 기기(mhw-cache)에 저장해 두고 다시 부르지 않아요.
-const LS_CACHE='mhw-cache';let cache={snap:{},sym:{},hist:{}};
-try{const r=JSON.parse(localStorage.getItem(LS_CACHE)||'null');if(r&&typeof r==='object')cache={snap:r.snap||{},sym:r.sym||{},hist:r.hist||{},histWeek:r.histWeek,histAt:r.histAt,histErr:r.histErr}}catch{}
+const LS_CACHE='mhw-cache';let cache={snap:{},sym:{},cp:{},hist:{}};
+try{const r=JSON.parse(localStorage.getItem(LS_CACHE)||'null');if(r&&typeof r==='object')cache={snap:r.snap||{},sym:r.sym||{},cp:r.cp||{},hist:r.hist||{},histWeek:r.histWeek,histAt:r.histAt,histErr:r.histErr}}catch{}
 const dAdd=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
 const today=()=>ymd(kst());
 const lastDay=()=>dAdd(today(),kst().getUTCHours()<2?-2:-1);// 조회 가능한 가장 최근 일자
 const weekBase=()=>dAdd(keys().weekly,-1);// 이번 주가 시작되기 직전(수요일) 기록
 const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
 function saveCache(){const t=today();
- for(const[m,keep]of[[cache.snap,70],[cache.sym,10]])for(const o of Object.keys(m))for(const d of Object.keys(m[o]))if(d<dAdd(t,-keep))delete m[o][d];
+ for(const[m,keep]of[[cache.snap,70],[cache.cp,70],[cache.sym,10]])for(const o of Object.keys(m))for(const d of Object.keys(m[o]))if(d<dAdd(t,-keep))delete m[o][d];
  for(const d of Object.keys(cache.hist))if(d<dAdd(t,-14))delete cache.hist[d];
  try{localStorage.setItem(LS_CACHE,JSON.stringify(cache))}catch{}}
 // 레벨·경험치·전투력 기록 (없던 캐릭터면 null)
@@ -518,6 +518,17 @@ const pct=n=>sgn(n,v=>v.toFixed(2)+'%');
 const growBetween=(a,b)=>a&&b&&b.lv?{lv:b.lv-a.lv,ex:lvp(b)-lvp(a),cp:a.cp&&b.cp?b.cp-a.cp:null,a,b}:null;
 // 이번 주가 시작되기 전에 불러온 캐릭터 정보는 비교에 쓰지 않음
 const liveOf=x=>x.prof&&x.prof.at>=Date.parse(keys().weekly+'T00:00:00+09:00')?x.prof:null;
+// ---- 주간 최고 전투력 ----
+// 넥슨 API는 지금 착용한 조합의 전투력만 줘요. 그래서 그 주에 본 전투력 중 가장 높은 값을 그 주 전투력으로 써요:
+// 앱이 불러온 값(cpLive, 캐릭터 정보를 불러올 때마다 기록) + 매일 기록(그날 끝났을 때 착용 조합)
+function cpSeen(c,v){if(!v)return;const w=keys().weekly;c.cpLive=c.cpLive||{};c.cpLive[w]=Math.max(+c.cpLive[w]||0,v);for(const k of Object.keys(c.cpLive))if(k<dAdd(w,-63))delete c.cpLive[k]}
+function cpDay(x,d){const s=(cache.snap[x.ocid]||{})[d];if(s!==undefined)return s?s.cp||null:null;const m=cache.cp[x.ocid]||{};return d in m?m[d]:undefined}
+async function cpAt(x,d){const m=cache.cp[x.ocid]||(cache.cp[x.ocid]={});if(d in m)return m[d];
+ const s=await api('character/stat',{ocid:x.ocid,date:d}),cp=s&&(s.final_stat||[]).find(y=>y.stat_name==='전투력');m[d]=cp?+cp.stat_value:null;saveCache();return m[d]}
+const wkDays=w=>{const e=lastDay(),r=[];for(let i=0;i<7;i++){const d=dAdd(w,i);if(d<=e)r.push(d)}return r};
+function cpBest(x,w){let v=+((x.cpLive||{})[w])||0;const L=liveOf(x);if(w===keys().weekly&&L&&L.cp)v=Math.max(v,L.cp);
+ for(const d of wkDays(w)){const c=cpDay(x,d);if(c)v=Math.max(v,c)}return v||null}
+const cpGain=(x,w)=>{const a=cpBest(x,dAdd(w,-7)),b=cpBest(x,w);return a&&b?{d:b-a,r:(b-a)/a*100,v:b}:null};
 const growNow=c=>c.ocid?growBetween((cache.snap[c.ocid]||{})[weekBase()],liveOf(c)):null;
 function snapMiss(x,d,live){if(d>lastDay())return'목요일 오전 2시부터 계산돼요';const m=cache.snap[x.ocid]||{};
  if(!(d in m))return gFail.has(x.ocid+'|'+d)?'불러오지 못했어요':'불러오는 중…';if(!m[d])return'그때 기록이 없어요';if(live&&!liveOf(x))return gFail.has(x.ocid+'|prof')?'캐릭터 정보를 불러오지 못했어요':'캐릭터 정보를 불러오는 중…';return'-'}
@@ -528,13 +539,13 @@ function growCard(x,s,live,miss){const g=growBetween(s,live);
  if(!g)return`<div class="gcard"><div class="gh"><b class="nm">${esc(x.name)}</b></div><p class="gmiss">${esc(miss)}</p></div>`;
  const a=g.a,be=Math.min(100,Math.max(0,parseFloat(g.b.exp)||0)),ae=Math.min(100,Math.max(0,a.exp));
  const bar=g.lv>0?`<i class="gain" style="left:0;width:${be}%"></i>`:`<i class="base" style="width:${ae}%"></i><i class="gain" style="left:${ae}%;width:${Math.max(0,be-ae)}%"></i>`;
- const cpr=g.cp!=null&&a.cp?' ('+sgn(g.cp/a.cp*100,v=>v.toFixed(1)+'%')+')':'';
+ const cg=cpGain(x,keys().weekly),cpr=cg?' ('+sgn(cg.r,v=>v.toFixed(1)+'%')+')':'';
  return`<div class="gcard"><div class="gh"><b class="nm" title="${esc(x.name)}">${esc(x.name)}</b>${g.lv>0?`<span class="lvup">레벨업 ${g.lv}</span>`:''}<span class="gbadge ${g.ex>0?'gup':''}">${esc(pct(g.ex))}</span></div>
   <i class="xbar" role="img" aria-label="이번 주 경험치 ${esc(pct(g.ex))}">${bar}</i>
-  <div class="gsub"><span>${g.lv?`Lv.${a.lv} ${a.exp.toFixed(2)}% → Lv.${g.b.lv} ${be.toFixed(2)}%`:`Lv.${g.b.lv} · ${ae.toFixed(2)}% → ${be.toFixed(2)}%`}</span>${g.cp==null?'':`<span>전투력 <b class="${g.cp>0?'gup':g.cp<0?'gdn':''}">${esc(sgn(g.cp,fmtS))}</b>${esc(cpr)}</span>`}</div></div>`}
+  <div class="gsub"><span>${g.lv?`Lv.${a.lv} ${a.exp.toFixed(2)}% → Lv.${g.b.lv} ${be.toFixed(2)}%`:`Lv.${g.b.lv} · ${ae.toFixed(2)}% → ${be.toFixed(2)}%`}</span>${!cg?'':`<span title="이번 주 최고 ${esc(fmt(cg.v))}">최고 전투력 <b class="${cg.d>0?'gup':cg.d<0?'gdn':''}">${esc(sgn(cg.d,fmtS))}</b>${esc(cpr)}</span>`}</div></div>`}
 function growPanel(){const cs=state.chars.filter(x=>x.ocid),wb=weekBase();
  const at=Math.min(...cs.map(x=>x.prof?x.prof.at:Date.now()));
- return`<section class="panel"><h3>이번 주 성장</h3><p class="note">목요일 0시 초기화 직전 기록과 지금을 비교해요. 레벨이 오르면 경험치 %를 이어서 더해요(80% → 다음 레벨 20%면 +40%). ${esc(ago(at))} 기준 · 게임 정보는 평균 15분 늦게 반영돼요.</p>
+ return`<section class="panel"><h3>이번 주 성장</h3><p class="note">목요일 0시 초기화 직전 기록과 지금을 비교해요. 레벨이 오르면 경험치 %를 이어서 더해요(80% → 다음 레벨 20%면 +40%). 전투력은 지난주와 이번 주에 본 가장 높은 값끼리 비교해요. ${esc(ago(at))} 기준 · 게임 정보는 평균 15분 늦게 반영돼요.</p>
   <p class="gleg"><span><em class="base"></em>이번 주 시작 때</span><span><em class="gain"></em>이번 주에 오른 만큼</span></p>
   <div class="gcards">${cs.map(x=>growCard(x,(cache.snap[x.ocid]||{})[wb],liveOf(x),snapMiss(x,wb,true))).join('')}</div>${state.chars.length>cs.length?'<p class="note">게임에 연결한 캐릭터만 보여요.</p>':''}</section>`}
 // 최근 5주 막대 그래프: 왼쪽이 오래된 주, 오른쪽 초록 막대가 이번 주(진행 중)
@@ -546,10 +557,10 @@ function weekChart(title,vals,f,labs){const ok=vals.filter(v=>v!=null),mx=Math.m
   <div class="wlab">${labs.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
 function weeksPanel(c){if(!c.ocid)return'';const wb=weekBase(),m=cache.snap[c.ocid]||{};
  const ws=[4,3,2,1,0].map(i=>{const a=dAdd(wb,-7*i),b=i?dAdd(wb,-7*(i-1)):null;return{lab:i?md(dAdd(a,1))+'~':'이번 주',g:growBetween(m[a],b?m[b]:liveOf(c))}});
- const labs=ws.map(w=>w.lab),ex=ws.map(w=>w.g?w.g.ex:null),cp=ws.map(w=>w.g&&w.g.cp!=null?w.g.cp:null);
+ const labs=ws.map(w=>w.lab),ex=ws.map(w=>w.g?w.g.ex:null),cp=[4,3,2,1,0].map(i=>{const q=cpGain(c,dAdd(keys().weekly,-7*i));return q?q.d:null});
  const now=ws[4].g,miss=now?'':snapMiss(c,wb,true);
- return`<section class="panel"><h3>${esc(c.name)} · 최근 5주</h3><p class="note">한 주는 목요일부터 수요일까지예요. 막대 위 숫자는 그 주에 오른 만큼이에요.${miss&&miss!=='-'?' 이번 주: '+esc(miss):''}</p>
-  ${weekChart('경험치',ex,v=>v.toFixed(1)+'%',labs)}${cp.some(v=>v!=null)?weekChart('전투력',cp,fmtS,labs):''}</section>`}
+ return`<section class="panel"><h3>${esc(c.name)} · 최근 5주</h3><p class="note">한 주는 목요일부터 수요일까지예요. 막대 위 숫자는 그 주에 오른 만큼이고, 전투력은 그 주에 본 가장 높은 값끼리 비교해요.${miss&&miss!=='-'?' 이번 주: '+esc(miss):''}</p>
+  ${weekChart('경험치',ex,v=>v.toFixed(1)+'%',labs)}${cp.some(v=>v!=null)?weekChart('최고 전투력',cp,fmtS,labs):''}</section>`}
 // 심볼 카드의 만렙 진행 막대 (금색)
 function symProg(x){if(x.lv>=x.max)return'';const tp=Math.min(100,Math.floor(symTot(x.g,x.lv,x.cur)/symTot(x.g,x.max,0)*100));
  return`<small class="tp">만렙 진행 <b>${tp}%</b></small><i class="mbar tot" role="img" aria-label="만렙 진행 ${tp}%"><i style="width:${tp}%"></i></i>`}
@@ -622,8 +633,14 @@ async function growKick(){if(gRun||!hasKey||Date.now()-gStop<3e5)return;const c=
   for(const x of state.chars)if(x.ocid){snapJob(x,wb);if(!x.prof||Date.now()-x.prof.at>30*6e4)tryJob(x.ocid+'|prof',()=>loadProfile(x))}
   if(cache.histWeek!==keys().weekly&&!histBusy)jobs.push(()=>loadHist(false))}
  if(tab==='equip'&&c.ocid&&c.equip&&c.equip.sym&&c.equip.sym.length)symJobs();
+ // 주간 최고 전투력용 매일 기록 (전투력만, 한 번 불러오면 저장)
+ const cpJob=(x,d)=>{if(cpDay(x,d)===undefined&&!(d===wb||(tab==='grow'&&x===c&&[1,2,3,4].some(i=>d===dAdd(wb,-7*i)))))tryJob(x.ocid+'|c'+d,()=>cpAt(x,d))};
+ const wk=keys().weekly;
+ if(c.ocid)for(const d of wkDays(wk))cpJob(c,d);
+ if(tab==='grow'){for(const x of state.chars)if(x.ocid)for(const d of wkDays(wk).concat(wkDays(dAdd(wk,-7))))cpJob(x,d);
+  if(c.ocid)for(let i=2;i<=5;i++)for(const d of wkDays(dAdd(wk,-7*i)))cpJob(c,d)}
  if(!jobs.length)return;
- gRun=true;try{for(const j of jobs){try{await j()}catch(e){if(['NO_KEY','NET','OPENAPI00005','OPENAPI00007','OPENAPI00010','OPENAPI00011'].includes(e.code)){gStop=Date.now();break}}}}
+ gRun=true;let n=0;try{for(const j of jobs){if(++n%10===0&&!edit&&!busy)render();try{await j()}catch(e){if(['NO_KEY','NET','OPENAPI00005','OPENAPI00007','OPENAPI00010','OPENAPI00011'].includes(e.code)){gStop=Date.now();break}}}}
  finally{gRun=false}
  if(!edit&&!busy)render()}
 const eqAll=c=>{const e=c.equip;if(!e)return[];const m=new Map();for(const x of [...(e.items||[]),...(e.presets||[]).flat()])if(!m.has(x.slot+'|'+x.name))m.set(x.slot+'|'+x.name,x);return[...m.values()]};
@@ -686,7 +703,7 @@ function infoTab(c){let h='';
   h+=`</section>`}
  if(c.ocid){const p=c.prof;
   h+=`<section class="panel"><div class="bar" style="margin:0"><h3>${esc(p?p.name:c.name)}</h3><div class="btns"><button class="btn" data-act="prof" ${busy?'disabled':''}>정보 새로고침</button><button class="btn danger" data-act="unlink">연결 해제</button></div></div>`;
-  if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div><div class="stat"><span>전투력</span><b>${p.cp?esc(fmt(p.cp)):'-'}</b></div><div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
+  if(p)h+=`<div class="stats"><div class="stat"><span>레벨</span><b>${+p.lv}</b></div><div class="stat"><span>경험치</span><b>${esc(p.exp)}%</b></div>${(()=>{const bc=cpBest(c,keys().weekly)||0,hc=Math.max(bc,p.cp||0);return`<div class="stat"><span>${bc>(p.cp||0)?'이번 주 최고 전투력':'전투력'}</span><b>${hc?esc(fmt(hc)):'-'}</b>${bc>(p.cp||0)&&p.cp?`<span>지금 착용 ${esc(fmt(p.cp))}</span>`:''}</div>`})()}<div class="stat"><span>직업</span><b style="font-size:17px">${esc(p.cls)}</b></div><div class="stat"><span>월드</span><b style="font-size:17px">${esc(p.world)}</b></div><div class="stat"><span>길드</span><b style="font-size:17px">${esc(p.guild||'-')}</b></div></div><p class="note">${esc(ago(p.at))} 불러옴 · 게임 정보는 평균 15분 늦게 반영돼요.</p>`;
   h+=`<div><button class="btn" data-act="tab" data-id="equip">장비창 보기</button></div>`;
   h+=`</section>`}
  h+=alertPanel();
@@ -711,7 +728,7 @@ function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
  const T=TABS.find(t=>t[0]===t2);
  document.getElementById('heroTitle').textContent=c.name+' · '+T[2]+(n&&d===n?' 끝!':'');
  const p=c.prof,av=document.getElementById('avatar');
- {const g=growNow(c),gx=g?` · 이번 주 ${pct(g.ex)}`:'';document.getElementById('prof').innerHTML=p?`${esc(`Lv.${p.lv} ${p.cls} · ${p.world}`)}${p.cp||gx?`<span class="cp">${p.cp?'전투력 '+esc(fmt(p.cp)):''}${esc(p.cp?gx:gx.slice(3))}</span>`:''}`:''}
+ {const g=growNow(c),gx=g?` · 이번 주 ${pct(g.ex)}`:'',bc=c.ocid&&cpBest(c,keys().weekly),hc=Math.max(bc||0,p&&p.cp||0),cl=bc&&p&&bc>(p.cp||0)?'주간 최고 전투력 ':'전투력 ';document.getElementById('prof').innerHTML=p?`${esc(`Lv.${p.lv} ${p.cls} · ${p.world}`)}${hc||gx?`<span class="cp">${hc?cl+esc(fmt(hc)):''}${esc(hc?gx:gx.slice(3))}</span>`:''}`:''}
  if(p&&p.img){av.src=p.img;av.hidden=false}else av.hidden=true;
  updateReset();renderMoney();
  const m=document.getElementById('main');
