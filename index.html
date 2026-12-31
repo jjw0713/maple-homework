@@ -34,7 +34,7 @@ a{color:var(--slate);text-underline-offset:3px}
 .wrap{max-width:880px;margin:0 auto;position:relative}
 h1{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 h1 span{color:#8ea7b6;font-weight:300}
-.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rf{flex:none;display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:7px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0e;color:#e6ebef;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.rf:hover{background:#ffffff1a}.rf i{font-style:normal;font-size:15px;display:inline-block}.rf.on i{animation:rfspin .9s linear infinite}.rf.on{opacity:.8;cursor:default}.rf small{color:#9aa3ad;font-weight:500}@keyframes rfspin{to{transform:rotate(360deg)}}@media(max-width:600px){.rf span{display:none}.rf{padding:8px 10px;margin-top:0}}
+.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rf{flex:none;display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:7px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0e;color:#e6ebef;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.rf:hover{background:#ffffff1a}.rf i{font-style:normal;font-size:15px;display:inline-block}.rf.on i{animation:rfspin .9s linear infinite}.rf.on{opacity:.8;cursor:default}.rf small{color:#9aa3ad;font-weight:500}@keyframes rfspin{to{transform:rotate(360deg)}}@media(max-width:600px){.rf span{display:none}.rf{padding:8px 10px;margin-top:0}.rf.on span{display:inline}}
 .chars{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #ffffff2e;background:#ffffff0d;color:#d9dee3;font-weight:600;display:flex;gap:8px;align-items:center;transition:background .15s,border-color .15s}
 .chip:hover{background:#ffffff1c;border-color:#ffffff55}
@@ -197,7 +197,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .acc .who{flex:1 1 220px}.acc small{color:var(--muted)}
 .scroll{overflow-x:auto}
 .sync{font-size:12.5px;color:var(--muted);text-align:center;margin-top:24px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d0f12;color:#f5f6f8;border:1px solid #ffffff1a;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 32px #0006;z-index:9;max-width:calc(100vw - 32px);font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d0f12;color:#f5f6f8;border:1px solid #ffffff1a;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 32px #0006;z-index:9;width:max-content;max-width:calc(100vw - 32px);font-size:14.5px}
 .toast button{min-height:36px;border:0;border-radius:8px;padding:0 12px;background:#f5f6f8;color:#0d0f12;font-weight:700}
 @media(max-width:600px){.ring{width:78px;height:78px}.ring b{font-size:18px}.hero{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.avbox{width:128px;height:120px;margin:-22px -10px -10px 0}.avatar{width:250px;height:250px;left:-36px;top:-85px}.hero .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}.reset,.money,.prof{font-size:12.5px}.hero{gap:10px}}
 .adwrap{margin-top:28px}.adwrap[hidden]{display:none}.adlbl{color:var(--muted);font-size:11.5px;margin:0 0 4px;text-align:center;letter-spacing:.04em}
@@ -223,7 +223,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="toprow"><h1>메이플 <span>수첩</span></h1><button class="rf" id="rfAll" data-act="syncAll" hidden><i>↻</i><span>보스 현황 새로고침</span></button></div>
+    <div class="toprow"><h1>메이플 <span>수첩</span></h1><button class="rf" id="rfAll" data-act="syncAll" hidden><i aria-hidden="true">↻</i><span aria-live="polite">보스 현황 새로고침</span></button></div>
     <div class="chars" id="chars"></div>
     <div class="hero">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#c9d6de" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringTxt">0/0</b></div>
@@ -323,18 +323,21 @@ const API_BASE='https://open.api.nexon.com/maplestory/v1/',apiCache=new Map();le
 async function api(p,q){const key=getKey();if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
  const url=API_BASE+p+'?'+new URLSearchParams(q),hit=apiCache.get(url);if(hit&&Date.now()-hit.at<6e4)return hit.j;
  const go=async()=>{const w=apiLast+220-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));apiLast=Date.now();
-  let r;try{r=await fetch(url,{headers:{'x-nxopen-api-key':key}})}catch{const e=new Error('인터넷 연결을 확인해 주세요');e.code='NET';throw e}
-  let j=null;try{j=await r.json()}catch{}
+  let r;const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15e3);
+  try{r=await fetch(url,{headers:{'x-nxopen-api-key':key},signal:ab.signal})}catch{clearTimeout(tm);const e=new Error(ab.signal.aborted?'넥슨 서버 응답이 너무 늦어요':'인터넷 연결을 확인해 주세요');e.code='NET';e.slow=ab.signal.aborted;throw e}
+  let j=null;try{j=await r.json()}catch{}clearTimeout(tm);
   if(!r.ok){const e=new Error((j&&j.error&&(j.error.message||j.error.name))||('오류 '+r.status));e.code=j&&j.error&&j.error.name;throw e}
+  if(!j){const e=new Error('넥슨 서버 응답을 읽지 못했어요');e.code='NET';throw e}
   apiCache.set(url,{at:Date.now(),j});return j};
  const pr=apiQ.then(go,go);apiQ=pr.catch(()=>{});return pr}
-const apiErr=e=>e.code==='NO_KEY'?'먼저 캐릭터 정보 탭에서 API 키를 저장해 주세요':e.code==='OPENAPI00005'?'API 키가 올바르지 않아요':e.code==='OPENAPI00007'?'오늘 API 사용 한도를 넘었어요':e.code==='OPENAPI00010'||e.code==='OPENAPI00011'?'게임 또는 API 점검 중이에요':e.code==='NET'?e.message:'넥슨 API 오류: '+e.message;
+const apiErr=e=>e.code==='NO_KEY'?'먼저 캐릭터 정보 탭에서 API 키를 저장해 주세요':e.code==='OPENAPI00005'?'API 키가 올바르지 않아요':e.code==='OPENAPI00007'?'오늘 API 사용 한도를 넘었어요':e.code==='OPENAPI00010'||e.code==='OPENAPI00011'?'게임 또는 API 점검 중이에요':e.code==='NET'?e.message:e instanceof TypeError?'받은 게임 기록을 읽지 못했어요':'넥슨 API 오류: '+e.message;
 
 // ---- 게임 데이터 동기화 ----
 function findItem(list,name,diff){const n=bn(name),d=norm(kd(diff));
  return list.find(it=>{const q=pb(it.t);return q.b===n&&(!d||q.d===d)})}
-async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
+async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;let bak=null;
  try{const r=await api('scheduler/character-state',{ocid:c.ocid});
+  bak=JSON.stringify([c.sched||null,c.daily,c.weekly,c.monthly,c.done]);// 처리하다 실패하면 원래 값으로 되돌림
   const pick=a=>(a||[]).map(x=>({n:x.content_name,now:+x.now_count||0,max:+x.max_count||0,reg:x.registration_flag==='true',
    done:x.type==='quest'?x.quest_state==='2':+x.max_count>0?+x.now_count>=+x.max_count:+x.now_count>0}));
   c.sched={at:Date.now(),daily:pick(r.daily_contents),weekly:pick(r.weekly_contents),bossCount:r.weekly_boss_clear_count,bossLimit:r.weekly_boss_clear_limit_count,
@@ -352,19 +355,26 @@ async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;
   fillPrices();
   for(const g of c.sched.daily){if(!g.done)continue;const it=c.daily.find(x=>{const a=norm(x.t),b=norm(g.n);return a&&b&&(a.includes(b)||b.includes(a))});
    if(it&&!c.done.daily[it.id]){c.done.daily[it.id]=true;checked++}}
-  save();render();
+  bak=null;save();render();
   if(quiet!==2&&(!quiet||checked||added))toast(`${c.name}: 게임 기록을 불러왔어요`+(checked?` · ${checked}개 자동 체크`:'')+(added?` · 목록에 없던 보스 ${added}개 추가`:''));
   return[checked,added];
- }catch(e){if(!quiet)toast(apiErr(e));if(quiet===2)throw e}}
+ }catch(e){if(bak){const[s,d,w,m,n]=JSON.parse(bak);Object.assign(c,{sched:s||undefined,daily:d,weekly:w,monthly:m,done:n})}
+  if(!quiet)toast(apiErr(e));if(quiet===2)throw e}}
 let allSync=false,allAt=0;
-function rfBtn(){const b=document.getElementById('rfAll');if(!b)return;b.hidden=!(hasKey&&state.chars.some(x=>x.ocid));b.classList.toggle('on',allSync);b.title=allSync?'불러오는 중…':allAt?'마지막 새로고침: '+ago(allAt):'모든 캐릭터의 보스 현황을 게임에서 불러와요'}
+function rfBtn(){const b=document.getElementById('rfAll');if(!b)return;b.hidden=!(hasKey&&state.chars.some(x=>x.ocid));b.classList.toggle('on',allSync);b.disabled=allSync;b.setAttribute('aria-busy',allSync);const s=b.querySelector('span'),l=allSync?'새로고침 중…':'보스 현황 새로고침';if(s.textContent!==l)s.textContent=l;b.title=allSync?'불러오는 중…':allAt?'마지막 새로고침: '+ago(allAt):'모든 캐릭터의 보스 현황을 게임에서 불러와요'}
 async function syncAll(quiet){if(allSync)return;const cs=state.chars.filter(x=>x.ocid);if(!hasKey||!cs.length){if(!quiet)toast('먼저 캐릭터 정보 탭에서 API 키를 저장하고 캐릭터를 연결해 주세요');return}
+ if(!quiet){const h=document.getElementById('toastHost');if(h.textContent.startsWith('새로고침'))h.innerHTML=''}
  allSync=true;rfBtn();const failed=new Set();if(!quiet)for(const k of[...apiCache.keys()])if(k.includes('scheduler/'))apiCache.delete(k);
  let ok=0,ch=0,ad=0,err=null;
- for(const x of cs){try{const r=await syncSched(x,2);if(r){ok++;ch+=r[0];ad+=r[1]}else failed.add(x.id)}catch(e){err=e;failed.add(x.id)}}
+ for(const x of cs){if(err&&err.slow){failed.add(x.id);continue}try{const r=await syncSched(x,2);if(r){ok++;ch+=r[0];ad+=r[1]}else failed.add(x.id)}catch(e){err=e;failed.add(x.id)}}
  allSync=false;lastSync={at:Date.now(),failed};if(ok)allAt=Date.now();rfBtn();
- if(err&&!ok){if(!quiet)toast(apiErr(err));return}
- if(!quiet||ch||ad)toast(`${ok}개 캐릭터 보스 현황을 불러왔어요`+(ch?` · ${ch}개 자동 체크`:'')+(ad?` · 새 보스 ${ad}개 추가`:'')+(err?` · ${cs.length-ok}개 실패`:''))}
+ const more=(ch?` · ${ch}개 자동 체크`:'')+(ad?` · 새 보스 ${ad}개 추가`:'');
+ if(!quiet){const at=new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit',second:'2-digit'}),why=err?apiErr(err):'API 키나 캐릭터 연결이 없어졌어요';
+  if(!failed.size)toast(`새로고침 완료 · ${at}`+more);
+  else if(!ok)toast(`새로고침 실패 · ${why} (기존 값은 그대로예요)`);
+  else toast(`새로고침 실패 · ${cs.filter(x=>failed.has(x.id)).map(x=>x.name).join(', ')}: ${why} (기존 값은 그대로예요). 나머지 ${ok}개는 완료 · ${at}`+more);
+  return}
+ if(ch||ad)toast(`${ok}개 캐릭터 보스 현황을 불러왔어요`+more+(err?` · ${cs.length-ok}개 실패`:''))}
 // ---- 주간보스 알림: 고른 요일(기본 수요일)마다 최신 기록을 먼저 불러온 뒤 알림. 초기화는 목요일 0시 KST ----
 const LS_AL='mhw-alert',AL_H=[9,12,15,18,20,21,22,23],AL_D=[1,2,3,4,5,6,0],AL_DN='일월화수목금토';
 let al={on:true,h:20,days:[3],last:''},alBusy=false,alShow='',alReady=false,bgOn=false,lastSync={at:0,failed:new Set()};
