@@ -275,6 +275,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <footer class="foot"><a href="about.html">소개</a> · <a href="privacy.html">개인정보 처리방침</a> · Data based on NEXON Open API</footer>
 <dialog class="sundlg" id="sunDlg" aria-labelledby="sunTtl"></dialog>
 <div id="toastHost"></div>
+<script src="alert.js"></script>
 <script>
 {
 const rid=()=>Math.random().toString(36).slice(2,9);
@@ -380,6 +381,7 @@ function importData(text){const prev=JSON.stringify(state),was=showImport;
 
 let state={v:1,pv:PV,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,ask='',fold={},accQ='';
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
+if(location.hash==='#boss'){tab='boss';try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}}// 알림의 '보스 체크하기'로 새로 열림
 if(!TABS.some(t=>t[0]===tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
@@ -484,12 +486,14 @@ const alDays=()=>Array.isArray(al.days)?al.days:[3];
 const alWindow=()=>{const d=kst();return alDays().includes(d.getUTCDay())&&d.getUTCHours()>=al.h};
 const wkRows=()=>state.chars.map(c=>{const[d,n]=progress(c,'weekly');return{name:c.name,d,n,f:lastSync.failed.has(c.id)}}).filter(x=>x.n).sort((a,b)=>(a.d>=a.n)-(b.d>=b.n));
 const wkLine=x=>`${x.name} ${x.d}/${x.n}`+(x.f?' (새로 못 불러옴)':'');
-// 기기 알림용 한 줄: 남은 캐릭터는 🔴와 남은 개수, 다 잡은 캐릭터는 ✅
-const wkNLine=x=>(x.d<x.n?`🔴 ${x.name}  ${x.d}/${x.n} · ${x.n-x.d}개 남음`:`✅ ${x.name}  ${x.d}/${x.n}`)+(x.f?'  ⚠️ 새로 못 불러옴':'');
-async function wkNotify(title,body){if(!('Notification' in window)||Notification.permission!=='granted')return false;
- const o={body,tag:'weekly-boss',renotify:true,lang:'ko'};if(IS_WEB)o.icon='icon-192.png';
- try{const r=IS_WEB&&navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-  if(r&&r.active)await r.showNotification(title,o);else new Notification(title,o);return true}catch{return false}}
+// 기기 알림의 글·그림·버튼은 alert.js에서 만듦 (서비스 워커와 같이 씀)
+async function wkNotify(rows){if(!('Notification' in window)||Notification.permission!=='granted')return false;
+ try{const{title,o}=await mhwAlert.make(rows,Date.now());o.renotify=true;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r&&r.active)await r.showNotification(title,o);else{delete o.actions;const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close();goBoss()}}return true}catch{return false}}
+// 알림에서 넘어옴: 보스 탭만 보여줌. 기록도, 마지막에 보던 탭 기억도 바꾸지 않음
+function goBoss(){const d=document.getElementById('sunDlg');if(d.open)d.close();if(document.activeElement)document.activeElement.blur();
+ if(tab!=='boss'){tab='boss';edit=false;infoSet=false;delAsk=null;render()}window.scrollTo({top:0})}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mhw==='boss')goBoss()});
 async function wkCheck(force){if(alBusy||!alReady)return;loadAl();
  if(!force&&(!al.on||!alWindow()||al.last===keys().daily))return;
  alBusy=true;
@@ -502,7 +506,7 @@ async function wkCheck(force){if(alBusy||!alReady)return;loadAl();
   if(!force){al.last=keys().daily;saveAl()}
   if(!left&&!force)return;
   if(left){alShow=keys().weekly;renderWk()}
-  const sent=await wkNotify(left?`주간보스 ${left}명 남음 · 초기화까지 ${untilNext('weekly')}`:'주간보스를 모두 잡았어요',rows.map(wkNLine).join('\n'));
+  const sent=await wkNotify(rows);
   if(force)toast(sent?'알림을 보냈어요':left?'화면 위에 표시했어요. 기기 알림은 아직 꺼져 있어요':'주간보스를 모두 잡았어요');
  }finally{alBusy=false}}
 function renderWk(){const el=document.getElementById('wk');if(!el)return;const rows=wkRows(),left=rows.filter(x=>x.d<x.n).length;

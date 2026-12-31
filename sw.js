@@ -1,10 +1,11 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 넥슨 API 응답은 캐시하지 않음.
-const C='mhw-v48',FILES=['./','index.html','about.html','privacy.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const C='mhw-v49',FILES=['./','index.html','about.html','privacy.html','alert.js','banner.png','alert-icon.png','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mhw-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  const old=()=>caches.open(C).then(c=>c.match(e.request));// 정상 응답만 저장하고, 서버 오류면 저장해 둔 화면을 보여줌
  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,cp)));return r}return r.status>=500?old().then(x=>x||r):r}).catch(()=>old().then(x=>x||Response.error())))});
+importScripts('alert.js');
 // ---- 주간보스 알림 (앱이 닫혀 있을 때). 브라우저가 깨워 줄 때만 실행되고, 시각은 브라우저가 정함 ----
 const bgGet=()=>new Promise((ok,no)=>{const q=indexedDB.open('mhw',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);
  q.onsuccess=()=>{const db=q.result,g=db.transaction('kv').objectStore('kv').get('bg');g.onsuccess=()=>{db.close();ok(g.result)};g.onerror=()=>{db.close();no(g.error)}}});
@@ -25,12 +26,16 @@ async function weeklyBoss(){const d=new Date(Date.now()+9*36e5),today=d.toISOStr
    await new Promise(r=>setTimeout(r,220))}catch{f=true}
   const got=new Set(items.filter(x=>x.done).map(x=>x.b)),dn=got.size,all=new Set(items.map(x=>x.b)).size;// 같은 보스는 난이도가 여럿이어도 한 번만 셈
   const a=Math.min(dn,lim),n=Math.min(all,lim);
-  if(all)rows.push({t:(a<n?`🔴 ${c.name}  ${a}/${n} · ${n-a}개 남음`:`✅ ${c.name}  ${a}/${n}`)+(f?'  ⚠️ 새로 못 불러옴':''),left:a<n})}
+  if(all)rows.push({name:c.name,d:a,n,f,left:a<n})}
  const left=rows.filter(x=>x.left).length;if(!left||new Date(Date.now()+9*36e5).toISOString().slice(0,10)!==today)return;
  rows.sort((a,b)=>b.left-a.left);
- const quiet=d.getUTCHours()<8,o={body:rows.map(x=>x.t).join('\n'),tag:'weekly-boss',icon:'icon-192.png',lang:'ko',silent:quiet};if(!quiet)o.renotify=true;
- const hl=((((4-d.getUTCDay()+7)%7)||7)*24)-d.getUTCHours(),ut=hl>=24?`${Math.floor(hl/24)}일 ${hl%24}시간`:`${hl}시간`;
+ const quiet=d.getUTCHours()<8,{title,o}=await mhwAlert.make(rows,d.getTime()-9*36e5);o.silent=quiet;if(!quiet)o.renotify=true;
  await kvPut('bglast',today);
- await self.registration.showNotification(`주간보스 ${left}명 남음 · 초기화까지 약 ${ut}`,o)}
+ await self.registration.showNotification(title,o)}
 self.addEventListener('periodicsync',e=>{if(e.tag==='weekly-boss')e.waitUntil(weeklyBoss())});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});
+// '나중에'는 닫기만. '보스 체크하기'와 알림 본문은 열려 있는 앱을 앞으로 가져와 보스 탭을 보여주고, 없으면 새로 엶
+self.addEventListener('notificationclick',e=>{e.notification.close();if(e.action==='later')return;e.waitUntil((async()=>{
+ const root=new URL('./',self.location).pathname,l=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>{const p=new URL(c.url).pathname;return p===root||p===root+'index.html'});
+ const w=l.find(c=>c.focused)||l.find(c=>c.visibilityState==='visible')||l[0];
+ if(w)try{const c=await w.focus();(c||w).postMessage({mhw:'boss'});return}catch{}
+ await self.clients.openWindow('./#boss')})())});
