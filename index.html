@@ -61,7 +61,7 @@ nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--pape
 nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab{flex:none;min-height:50px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
 .tab:hover{color:var(--ink)}
-@media(max-width:600px){nav.tabs .wrap{padding:0 6px;gap:0}.tab{flex:1 1 auto;padding:0 4px}}
+nav.tabs .wrap{padding:0 6px;gap:0}.tab{flex:1 1 0;min-width:max-content;padding:0 4px}
 .tab.on{color:var(--ink);border-color:var(--ink)}
 main{padding:24px max(5vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -302,7 +302,7 @@ function untilNext(kind){const d=kst(),n=new Date(Date.UTC(d.getUTCFullYear(),d.
  return (dd?dd+'일 ':'')+(dd||h?h+'시간 ':'')+(dd?'':mm+'분')}
 const ago=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)<24?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
 
-let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,fold={};
+let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,fold={},accQ='';
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
 if(!['boss','grow','plans','equip','sum','info'].includes(tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
@@ -412,7 +412,7 @@ async function wkCheck(force){if(alBusy||!alReady)return;loadAl();
  }finally{alBusy=false}}
 function renderWk(){const el=document.getElementById('wk');if(!el)return;const rows=wkRows(),left=rows.filter(x=>x.d<x.n).length;
  if(alShow!==keys().weekly||!left){el.innerHTML='';return}
- el.innerHTML=`<section class="panel" role="status" style="margin-bottom:16px"><div class="bar" style="margin:0"><h3>주간보스 초기화까지 ${esc(untilNext('weekly'))}</h3><button class="btn" data-act="alClose">닫기</button></div><div>${rows.map(x=>`<div>${x.d<x.n?`<b>${esc(wkLine(x))}</b>`:esc(wkLine(x))}</div>`).join('')}</div></section>`}
+ setHTML(el,`<section class="panel" role="status" style="margin-bottom:16px"><div class="bar" style="margin:0"><h3>주간보스 초기화까지 ${esc(untilNext('weekly'))}</h3><button class="btn" data-act="alClose">닫기</button></div><div>${rows.map(x=>`<div>${x.d<x.n?`<b>${esc(wkLine(x))}</b>`:esc(wkLine(x))}</div>`).join('')}</div></section>`)}
 const alSum=()=>{const d=alDays();return al.on?`켜짐 · ${d.length===7?'매일':d.length?AL_D.filter(x=>d.includes(x)).map(x=>AL_DN[x]).join('·'):'요일 없음'} ${al.h}시`:'꺼짐'};
 const foldHead=(id,l,st)=>`<h3><button type="button" class="fold" data-act="fold" data-id="${id}" aria-expanded="${!!fold[id]}"><span>${l}</span><span class="st">${st||''}</span><i aria-hidden="true">▾</i></button></h3>`;
 function alertPanel(){const p='Notification' in window?Notification.permission:'none';
@@ -723,7 +723,7 @@ function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const
  document.getElementById('heroTitle').textContent=`선택한 캐릭터 ${cs.length}명 · 이번 주 합계`;
  const pe=document.getElementById('prof');if(pe)pe.textContent='';const av=document.getElementById('avatar');if(av)av.hidden=true;
  updateReset();{let mg=0,ma=0,md=0,mn=0;for(const x of cs){const[u,v]=moneyOf(x,'monthly');mg+=u;ma+=v;const[p,q]=progress(x,'monthly');md+=p;mn+=q}document.getElementById('money').innerHTML=mbox('주간 보스 합계',g,a,d+'/'+n)+(mn?mbox('월간 보스 합계',mg,ma,md+'/'+mn):'')}
- document.getElementById('main').innerHTML=sumTab()}
+ setHTML(document.getElementById('main'),sumTab())}
 const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="party" data-k="${k}" data-id="${it.id}">${[1,2,3,4].concat(+it.n>4?[+it.n]:[]).map(n=>`<option value="${n}" ${(+it.n||1)===n?'selected':''}>${n===1?'솔로':n+'인'}</option>`).join('')}</select>`;
 function rows(c,k,numbered){const l=listOf(c,k);
  if(!l.length&&!edit)return`<p class="empty">항목이 없어요. 목록 편집에서 추가해 보세요.</p>`;
@@ -743,7 +743,7 @@ function gameList(list,title){if(!list||!list.length)return'';
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const keyBody=()=>`${hasKey?`<p class="note">키가 이 기기 브라우저에 저장돼 있어요. 바꾸려면 새 키를 넣고 저장하세요. <button class="btn danger" data-act="delKey" style="margin-left:6px">키 지우기</button></p>`:`<p class="note"><a href="https://openapi.nexon.com/" target="_blank" rel="noopener">넥슨 Open API 사이트</a>에 게임 계정으로 로그인 → 애플리케이션 등록 → 게임은 메이플스토리 선택 → 발급된 키를 아래에 붙여 넣으세요. 키는 이 기기 브라우저에만 저장되고, 넥슨 API로만 보내져요. 기기마다 한 번씩 넣어 주세요.</p>`}
   <form class="addf" id="keyForm" style="margin:0"><input type="password" name="k" placeholder="API 키 붙여 넣기" aria-label="API 키" autocomplete="off"><button class="btn pri">저장</button></form>`;
-const accBody=c=>`<div class="bar" style="margin:0"><h3>내 계정 캐릭터</h3><button class="btn" data-act="accList" ${busy?'disabled':''}>캐릭터 목록 불러오기</button></div>${accList?(accList.length?`<input class="field" id="accFilter" placeholder="이름·월드·직업으로 찾기" aria-label="캐릭터 찾기"><div id="accRows">${accRows('')}</div>`:`<p class="note">계정에 캐릭터가 없어요.</p>`):`<p class="note">API 키를 만든 넥슨 계정의 캐릭터를 불러와서, 지금 선택한 앱 캐릭터("${esc(c.name)}")에 연결하거나 새로 추가할 수 있어요.</p>`}`;
+const accBody=c=>`<div class="bar" style="margin:0"><h3>내 계정 캐릭터</h3><button class="btn" data-act="accList" ${busy?'disabled':''}>캐릭터 목록 불러오기</button></div>${accList?(accList.length?`<input class="field" id="accFilter" value="${esc(accQ)}" placeholder="이름·월드·직업으로 찾기" aria-label="캐릭터 찾기"><div id="accRows">${accRows(accQ)}</div>`:`<p class="note">계정에 캐릭터가 없어요.</p>`):`<p class="note">API 키를 만든 넥슨 계정의 캐릭터를 불러와서, 지금 선택한 앱 캐릭터("${esc(c.name)}")에 연결하거나 새로 추가할 수 있어요.</p>`}`;
 // 캐릭터 탭 첫 화면: 아직 안 한 준비 단계 → 캐릭터 정보 → 알림 → 캐릭터 관리
 function infoTab(c){const p=c.prof,one=state.chars.length<2;
  let h=`<div class="bar"><h2>캐릭터 정보</h2><button class="btn" data-act="infoSet"><span aria-hidden="true">⚙</span> 설정</button></div>`;
@@ -770,13 +770,32 @@ function accRows(q){q=norm(q).toLowerCase();const linked=new Set(state.chars.map
  const l=accList.filter(x=>!q||norm(x.name+x.world+x.cls).toLowerCase().includes(q));
  return l.slice(0,60).map(x=>`<div class="acc"><div class="who"><b>${esc(x.name)}</b> <small>Lv.${+x.lv} · ${esc(x.cls)} · ${esc(x.world)}</small></div>${linked.has(x.ocid)?`<small>연결됨</small>`:`<button class="btn" data-act="linkCur" data-id="${esc(x.ocid)}">"${esc(cur().name)}"에 연결</button><button class="btn pri" data-act="linkNew" data-id="${esc(x.ocid)}">새 캐릭터로 추가</button>`}</div>`).join('')+(l.length>60?`<p class="note">${l.length-60}명 더 있어요. 위 칸에서 찾아보세요.</p>`:'')}
 
+// 화면을 다시 그릴 때 요소를 새로 만들지 않고 달라진 부분만 고침.
+// innerHTML로 통째로 바꾸면 접근성 서비스가 찾아둔 버튼이나 누르고 있던 버튼이 사라져서 눌러도 반응이 없음
+let sentForm=null;// 방금 제출한 폼의 입력칸은 비우고, 그 밖에 입력 중인 칸은 그대로 둠
+const mKey=e=>{if(e.nodeType!==1)return'';const d=e.dataset||{};if(e.id)return'#'+e.id;if(d.act)return[d.act,d.k||'',d.id||'',d.d||'',d.v||''].join('|');
+ if(e.nodeName==='LI'){const x=e.querySelector('[data-id]');return x?'li|'+x.dataset.id:''}return e.nodeName==='FORM'?'f|'+(d.k||'')+(d.cat?'|c':''):''};
+function mNode(o,n){if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
+ for(const a of[...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+ for(const a of n.attributes)if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+ mKids(o,n);
+ const typing=o===document.activeElement&&o.form!==sentForm;
+ if(o.nodeName==='INPUT'){if(o.type==='checkbox'||o.type==='radio'){if(o.form&&typing)return;o.checked=n.hasAttribute('checked')}else if(o.type!=='file'&&!typing&&o.value!==n.value)o.value=n.value}
+ else if(o.nodeName==='TEXTAREA'){if(!typing&&o.value!==n.value)o.value=n.value}
+ else if(o.nodeName==='SELECT'&&!(o.form&&typing)&&o.selectedIndex!==n.selectedIndex)o.selectedIndex=n.selectedIndex}
+function mKids(o,n){let c=o.firstChild;
+ for(const x of[...n.childNodes]){const k=mKey(x),same=y=>y.nodeName===x.nodeName&&mKey(y)===k;let m=c;
+  if(m&&!same(m)){m=null;if(k)for(let y=c.nextSibling;y;y=y.nextSibling)if(same(y)){m=y;break}}
+  if(m){if(m===c)c=c.nextSibling;else o.insertBefore(m,c);mNode(m,x)}else o.insertBefore(x,c)}
+ while(c){const y=c.nextSibling;c.remove();c=y}}
+function setHTML(el,h){const t=document.createElement('template');t.innerHTML=h;mKids(el,document.importNode(t.content,true))}
 // 탭 버튼은 한 번만 만들고 그 뒤로는 선택 상태만 바꿈 (다시 만들면 접근성 서비스가 찾아둔 버튼이 사라져 눌러도 반응이 없음)
 function renderTabs(){const box=document.getElementById('tabs');
  if(!box.firstElementChild)box.innerHTML=TABS.map(([k,l,,s])=>`<button type="button" class="tab" role="tab" aria-controls="main" aria-selected="false" aria-label="${l}" data-act="tab" data-id="${k}">${s}</button>`).join('');
  for(const b of box.children){const on=b.dataset.id===tab,v=String(on);b.classList.toggle('on',on);if(b.getAttribute('aria-selected')!==v)b.setAttribute('aria-selected',v)}}
 function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
  const c=cur();state.cur=c.id;
- document.getElementById('chars').innerHTML=state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`;
+ setHTML(document.getElementById('chars'),state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`);
  renderTabs();
  if(tab==='sum'){renderSum();return}
  let d=0,n=0;const t2=tab==='info'||tab==='equip'||tab==='grow'?'boss':tab;
@@ -790,10 +809,10 @@ function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
  if(p&&p.img){av.src=p.img;av.hidden=false}else av.hidden=true;
  updateReset();renderMoney();
  const m=document.getElementById('main');
- if(tab==='equip'){m.innerHTML=equipTab(c);return}
- if(tab==='grow'){m.innerHTML=growTab(c);return}
+ if(tab==='equip'){setHTML(m,equipTab(c));return}
+ if(tab==='grow'){setHTML(m,growTab(c));return}
  if(tab==='info'){const ae=document.activeElement,f=ae&&m.contains(ae)&&ae.dataset.act?['act','id','d'].filter(k=>ae.dataset[k]).map(k=>`[data-${k}="${CSS.escape(ae.dataset[k])}"]`).join(''):'';
-  m.innerHTML=infoSet?setView():infoTab(c);if(f){const e=m.querySelector(f);if(e)e.focus({preventScroll:true})}return}
+  setHTML(m,infoSet?setView():infoTab(c));if(f){const e=m.querySelector(f);if(e)e.focus({preventScroll:true})}return}
  let h=`<div class="bar"><h2>${T[1]}</h2><button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div>`;
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
  if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button></div>`).join('')}</div>`;
@@ -807,7 +826,7 @@ function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
   h+=`<form class="addf" id="planForm"><input name="t" placeholder="새 체크리스트 이름 (예: 아케인 심볼 순서)" aria-label="새 체크리스트"><button class="btn pri">만들기</button></form>`;
  }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${k==='weekly'&&(c.weekly||[]).length>wLim(c)?` <small class="lim">(목록 ${(c.weekly||[]).length}개 중 비싼 ${wLim(c)}개 기준)</small>`:''}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
  if(tab==='boss'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
- m.innerHTML=h;
+ setHTML(m,h);
  if(addingChar)m.querySelector('#charForm input').focus();
 }
 function updateReset(){const r=document.getElementById('resetTxt');
@@ -842,7 +861,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='syncAll'){syncAll(false);return}
  if(a==='growRf'){gFail.clear();gStop=0;run(async()=>{for(const x of state.chars)if(x.ocid)await loadProfile(x);if(c.ocid)await loadSymNow(c)}).then(()=>loadHist(true));return}
  if(a==='histRf'){loadHist(false);return}
- if(a==='accList'){run(async()=>{const r=await api('character/list',{});accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
+ if(a==='accList'){run(async()=>{const r=await api('character/list',{});accQ='';accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
  if(a==='linkCur'){run(()=>link(c,id));return}
  if(a==='linkNew'){const x=accList.find(v=>v.ocid===id);const n=newChar(x?x.name:'새 캐릭터',null);n.keys=keys();state.chars.push(n);state.cur=n.id;run(()=>link(n,id));return}
  if(a==='prof'){run(()=>loadProfile(c));return}
@@ -861,7 +880,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='delPlan'){snap();const p=c.plans.find(x=>x.id===id);c.plans=c.plans.filter(x=>x.id!==id);save();render();toast(`'${p.name}' 삭제됨`,true)}
  if(a==='clearPlan'){snap();c.plans.find(x=>x.id===id).steps.forEach(s=>s.done=false);save();render();toast('체크를 모두 해제했어요',true)}
 });
-document.addEventListener('input',e=>{if(e.target.id==='accFilter')document.getElementById('accRows').innerHTML=accRows(e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id==='accFilter'){accQ=e.target.value;setHTML(document.getElementById('accRows'),accRows(accQ))}});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),v=t.value.trim();
  if(t.id==='importFile'){const f=t.files[0];if(!f)return;f.text().then(x=>{const st=JSON.parse(x);if(!st||!Array.isArray(st.chars)||!st.chars.length)throw 0;snap();state=st;applyResets();fillPrices();save();render();toast('가져왔어요',true)}).catch(()=>toast('데이터 형식이 맞지 않아요'));return}
  if(a==='stepItem'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(!it)return;const x=eqAll(c).find(q=>q.slot+'|'+q.name===t.value);if(x)it.item={n:x.name,icon:x.icon,slot:x.slot};else if(!t.value)delete it.item;save();return}
@@ -880,7 +899,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),
  if(a==='charName'){const x=state.chars.find(y=>y.id===t.dataset.id)||c;if(x.name!==v){x.name=v;save();render()}}
  if(a==='planName'){const p=c.plans.find(x=>x.id===t.dataset.id);if(p&&p.name!==v){p.name=v;save()}}
 });
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();sentForm=f;setTimeout(()=>{if(sentForm===f)sentForm=null});
  if(f.id==='keyForm'){const k=f.k.value.trim();if(!k)return;try{localStorage.setItem(LS_KEY,k);bgSave();hasKey=true;accList=null;render();toast('API 키를 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
  if(f.id==='todoForm'){const items=eqList(c),x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
   let p=c.plans.find(q=>q.id===f.pl.value);if(!p){p={id:rid(),name:'장비 강화',steps:[]};c.plans.push(p)}todoPlan=p.id;
@@ -898,6 +917,17 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.dataset.k){const l=listOf(c,f.dataset.k),it={id:rid(),t:v};if(f.dataset.k.startsWith('plan:'))it.done=false;l.push(it)}
  save();render();const nf=document.querySelector(f.id==='planForm'?'.plan:last-of-type .addf input':`.addf[data-k="${f.dataset.k}"] input`);if(nf)nf.focus()});
 
+// ---- 길게 누르기 보완: 안드로이드 크롬은 0.5초쯤 넘게 누르면 click을 보내지 않음. 접근성 서비스가 길게 누른 경우를 위해 버튼 누르기로 처리 ----
+// 손을 얹고 쉬거나 스크롤을 멈추려던 경우와 헷갈리지 않게, 움직이지 않은 2초 이내만. 기록을 바꾸는 체크·삭제류는 제외
+(()=>{let p=null,sc=0;const NO=['tog','del','delChar','delPlan','clearPlan','delKey','unlink','up','dn'];
+ addEventListener('scroll',()=>{sc=Date.now();p=null},{capture:true,passive:true});
+ addEventListener('touchstart',e=>{p=null;if(e.touches.length!==1||Date.now()-sc<400)return;const b=e.target.closest('button[data-act]');if(!b||NO.includes(b.dataset.act))return;const t=e.touches[0];p={b,x:t.clientX,y:t.clientY,t:Date.now()}},{capture:true,passive:true});
+ addEventListener('touchcancel',()=>p=null,{capture:true,passive:true});
+ addEventListener('click',()=>p=null,true);
+ addEventListener('touchend',e=>{const q=p;if(!q)return;const t=e.changedTouches[0],d=Date.now()-q.t;
+  if(d<450||d>2000||Math.hypot(t.clientX-q.x,t.clientY-q.y)>8){p=null;return}
+  setTimeout(()=>{if(p!==q)return;p=null;if(q.b.isConnected&&!q.b.disabled)q.b.click()},250)},{capture:true,passive:true});
+})();
 // ---- 스와이프: 위(검은 부분)=캐릭터, 아래(흰 부분)=탭 ----
 (()=>{let sx=0,sy=0,st=0,zone=null;
  const skip=el=>el.closest('input,textarea,select,nav.tabs,.scroll,.chars,.eqgrid,[contenteditable]');
@@ -929,7 +959,8 @@ setInterval(()=>{if(applyResets()){save();if(!edit)render()}updateReset();render
 // ---- 뒤로가기(취소) 버튼: 한 번에 앱이 꺼지지 않게 함 ----
 // 열린 편집·추가·가져오기 화면을 먼저 닫고, 다른 탭이면 보스 탭으로 돌아가고, 그다음엔 "한 번 더 누르면 종료" 안내 후 2초 안에 다시 누르면 종료
 {let guard=false,exitT=null;const arm=()=>{if(exitT){clearTimeout(exitT);exitT=null}if(guard)return;try{history.pushState({mhwBack:1},'');guard=true}catch{}};
- document.addEventListener('pointerdown',arm,{capture:true});// 크롬은 사용자가 화면을 누른 뒤에 만든 기록만 뒤로가기에 씀
+ // 크롬은 사용자가 화면을 누른 뒤에 만든 기록만 뒤로가기에 씀. 누르는 도중에 기록을 만들면 누르기에 끼어들 수 있어서 끝난 뒤에 만듦
+ document.addEventListener('click',()=>setTimeout(arm),{capture:true});document.addEventListener('touchend',()=>setTimeout(arm,350),{capture:true,passive:true});
  window.addEventListener('popstate',()=>{guard=false;
   if(delAsk){delAsk=null;render();arm();return}
   if(showImport||addingChar||edit){showImport=false;addingChar=false;addMiss=null;edit=false;render();arm();return}
