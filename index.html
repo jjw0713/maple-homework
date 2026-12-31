@@ -486,7 +486,7 @@ const alDays=()=>Array.isArray(al.days)?al.days:[3];
 const alWindow=()=>{const d=kst();return alDays().includes(d.getUTCDay())&&d.getUTCHours()>=al.h};
 const wkRows=()=>state.chars.map(c=>{const[d,n]=progress(c,'weekly');return{name:c.name,d,n,f:lastSync.failed.has(c.id)}}).filter(x=>x.n).sort((a,b)=>(a.d>=a.n)-(b.d>=b.n));
 const wkLine=x=>`${x.name} ${x.d}/${x.n}`+(x.f?' (새로 못 불러옴)':'');
-// 기기 알림의 글·그림·버튼은 alert.js에서 만듦 (서비스 워커와 같이 씀)
+// 기기 알림의 글·버튼은 alert.js에서 만듦 (서비스 워커와 같이 씀)
 async function wkNotify(rows){if(!('Notification' in window)||Notification.permission!=='granted')return false;
  try{const{title,o}=await mhwAlert.make(rows,Date.now());o.renotify=true;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
   if(r&&r.active)await r.showNotification(title,o);else{delete o.actions;const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close();goBoss()}}return true}catch{return false}}
