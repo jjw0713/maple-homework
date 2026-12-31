@@ -62,6 +62,9 @@ h1 span{color:#8ea7b6;font-weight:300}
 nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 .tab{flex:none;min-height:50px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
+.tab.new::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c0392b;margin-left:3px;vertical-align:super}
+.sunimg{display:block;width:100%;height:auto;border-radius:10px;background:var(--soft)}.suntx{margin:0;padding-left:18px;font-size:14px;overflow-wrap:anywhere}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .tab:hover{color:var(--ink)}
 nav.tabs .wrap{padding:0 6px;gap:0}.tab{flex:1 1 0;min-width:max-content;padding:0 4px}
 .tab.on{color:var(--ink);border-color:var(--ink)}
@@ -116,6 +119,7 @@ main{padding:24px max(5vw,16px) 80px}
 .warn{margin:0;font-size:13.5px;font-weight:600;color:light-dark(#9b3b3b,#e08a8a)}
 .part{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.part.far{margin-top:28px}
 .btn.red{background:#a83a3a;border-color:#a83a3a;color:#fff}.btn.red:hover{background:#8f2f2f;border-color:#8f2f2f}
+.hidn{flex:1 1 100%;margin:0!important}
 .askrow{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:8px 0}.askrow b{flex:1 1 120px;overflow-wrap:anywhere}
 .btn.danger{color:light-dark(#9b3b3b,#e08a8a)}
 ul.list{list-style:none;margin:0 0 20px;padding:4px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -273,18 +277,14 @@ function fillPrices(){let ch=false;
  for(const c of state.chars)for(const k of['weekly','monthly']){const l=c[k]||[];
   for(const it of l){const m=String(it.t).match(/^(.*?)\s*\(([A-Za-z]+)\)\s*$/);
    if(m&&DIFF[m[2].toLowerCase()]){it.t=`${m[1]} (${kd(m[2])})`;ch=true}
-   if(!it.p){const p=PRICE[it.t]||(()=>{const q=pb(it.t),x=q.d&&CAT.find(x=>bn(x.b)===q.b&&norm(x.d)===q.d);return x&&x.p})();if(p){it.p=p;ch=true}}}
-  // 같은 보스는 한 주(달)에 한 난이도만 잡을 수 있으니, 잡은 난이도가 있으면 안 잡은 다른 난이도 항목은 정리
-  const doneB=new Set(l.filter(it=>c.done&&c.done[k]&&c.done[k][it.id]).map(it=>pb(it.t).b));
-  const keep=l.filter(it=>(c.done&&c.done[k]&&c.done[k][it.id])||!doneB.has(pb(it.t).b));
-  if(keep.length!==l.length){c[k]=keep;ch=true}}
+   if(!it.p){const p=PRICE[it.t]||(()=>{const q=pb(it.t),x=q.d&&CAT.find(x=>bn(x.b)===q.b&&norm(x.d)===q.d);return x&&x.p})();if(p){it.p=p;ch=true}}}}
  return ch}
 const DAILY=['아케인리버 일일 퀘스트','그란디스 일일 퀘스트','몬스터파크','유니온 코인 받기','일일 보스 (자쿰·혼테일 등)','이벤트 출석·데일리 기프트'];
 const WEEKLY=['자쿰 (카오스)','매그너스 (하드)','파풀라투스 (카오스)','피에르 (카오스)','반반 (카오스)','블러디퀸 (카오스)','벨룸 (카오스)','스우 (노말)','데미안 (노말)','가디언 엔젤 슬라임 (노말)','루시드 (노말)','윌 (노말)','더스크 (노말)','듄켈 (노말)','진 힐라 (노말)'];
 const MONTHLY=['검은 마법사 (하드)'];
 const PLANS=[['아이템 사용',['경험치 쿠폰 사용','VIP 부스터 사용','사냥 전 성장의 비약·익스트림 골드 사용','소비 아이템 인벤토리 정리']],
  ['업그레이드 순서',['장비 세트 맞추기','주력 장비 스타포스 17성','무기·보조·엠블렘 잠재능력 레전드리','에디셔널 잠재능력','심볼 레벨업','유니온·링크 스킬 정리']]];
-const TABS=[['boss','주간/월간 보스','보스','보스'],['grow','주간 성장','주간 성장','성장'],['plans','성장 계획','성장 계획','계획'],['equip','장비','장비','장비'],['sum','전체 합산','이번 주 합계','합산'],['info','캐릭터 정보','캐릭터 정보','캐릭터']];
+const TABS=[['boss','주간/월간 보스','보스','보스'],['grow','주간 성장','주간 성장','성장'],['plans','성장 계획','성장 계획','계획'],['equip','장비','장비','장비'],['sum','전체 합산','이번 주 합계','합산'],['sunday','썬데이 메이플','썬데이 메이플','썬데이'],['info','캐릭터 정보','캐릭터 정보','캐릭터']];
 // 광고 자리: 애드센스 게시자 ID(ca-pub-…)와 광고 단위 번호를 넣기 전에는 아무것도 불러오지 않고 숨겨 둬요.
 // 체크 버튼이 많은 보스·성장 계획 탭은 빼고, 아래 탭의 화면 맨 아래에만 보여요.
 const AD_CLIENT='',AD_SLOT='',AD_TABS=['grow','equip','sum','info'];let adOn=false;
@@ -350,7 +350,7 @@ function importData(text){const prev=JSON.stringify(state),was=showImport;
 
 let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,ask='',fold={},accQ='';
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
-if(!['boss','grow','plans','equip','sum','info'].includes(tab))tab='boss';
+if(!TABS.some(t=>t[0]===tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
 // 시즌 보스 힐데는 목록에 두지 않음(사용자 요청): 불러오기로 추가하지 않고, 이미 있던 항목은 지움
@@ -380,11 +380,11 @@ addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);flush()}});
 addEventListener('storage',e=>{if(e.key===LS_STATE)pull(true)});
 for(const t of['focus','pageshow'])addEventListener(t,()=>pull(true));
 for(const t of['click','change','submit'])document.addEventListener(t,()=>{if(pull(false))setTimeout(render)},true);
-addEventListener('online',()=>{gStop=0;gFail.clear();if(cache.histErr)cache.histAt=0;if(!edit&&!busy&&!addingChar)render()});
+addEventListener('online',()=>{sunTry=0;sunKick();gStop=0;gFail.clear();if(cache.histErr)cache.histAt=0;if(!edit&&!busy&&!addingChar)render()});
 const API_BASE='https://open.api.nexon.com/maplestory/v1/',apiCache=new Map();let apiQ=Promise.resolve(),apiLast=0;
 async function api(p,q,tryKey){const key=tryKey||getKey();if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
  const url=API_BASE+p+'?'+new URLSearchParams(q),ck=key+' '+url,hit=apiCache.get(ck);if(hit&&Date.now()-hit.at<6e4)return hit.j;
- const go=async()=>{const w=apiLast+220-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));apiLast=Date.now();
+ const go=async()=>{const w=Math.min(220,apiLast+220-Date.now());if(w>0)await new Promise(r=>setTimeout(r,w));apiLast=Date.now();
   let r;const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15e3);
   try{r=await fetch(url,{headers:{'x-nxopen-api-key':key},signal:ab.signal})}catch{clearTimeout(tm);const e=new Error(ab.signal.aborted?'넥슨 서버 응답이 너무 늦어요':'인터넷 연결을 확인해 주세요');e.code='NET';e.slow=ab.signal.aborted;throw e}
   let j=null;try{j=await r.json()}catch{}clearTimeout(tm);
@@ -414,9 +414,9 @@ async function syncSched(c,quiet){if(!c.ocid||!hasKey)return;let bak=null;const 
    if(old[kind]){wait++;continue}
    const cat=catFind(b.n,b.d),t=cat?cat.t:(b.d?`${b.n} (${b.d})`:b.n);
    let it=findItem(c[kind],b.n,b.d);
-   if(!it){// 같은 보스의 안 잡은 다른 난이도 항목이 있으면 그걸 잡은 난이도로 바꿈
-    it=c[kind].find(x=>pb(x.t).b===bn(b.n)&&!c.done[kind][x.id]);
-    if(it){it.t=t;it.p=cat?cat.p:0}else{it={id:rid(),t,p:cat?cat.p:0};c[kind].push(it);added++}}
+   if(!it){// 같은 보스의 다른 난이도가 있으면 그 항목은 남겨 두고 바로 아래에 추가 (파티 인원은 이어받음)
+    const i=c[kind].findIndex(x=>pb(x.t).b===bn(b.n));it={id:rid(),t,p:cat?cat.p:0};if(i>=0&&c[kind][i].n)it.n=c[kind][i].n;
+    c[kind].splice(i<0?c[kind].length:i+1,0,it);added++}
    if(!it.p&&cat)it.p=cat.p;
    if(!c.done[kind][it.id]){c.done[kind][it.id]=true;checked++}}
   fillPrices();
@@ -491,7 +491,7 @@ const AL_NOTE=()=>bgOn?'앱을 닫아 두면 늦거나 안 올 수 있어요.':'
 function bgPut(v){return new Promise((ok,no)=>{const q=indexedDB.open('mhw',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);
  q.onsuccess=()=>{const db=q.result,t=db.transaction('kv','readwrite');v?t.objectStore('kv').put(v,'bg'):t.objectStore('kv').delete('bg');t.oncomplete=()=>{db.close();ok()};t.onerror=()=>{db.close();no(t.error)}}})}
 function bgSave(){const key=getKey();
- return bgPut(bgOn&&al.on&&key?{key,week:keys().weekly,days:alDays(),chars:state.chars.map(c=>({name:c.name,ocid:c.ocid||'',lim:wLim(c),items:(c.weekly||[]).map(it=>({b:pb(it.t).b,done:!!c.done.weekly[it.id]}))}))}:null).catch(()=>{})}
+ return bgPut(bgOn&&al.on&&key?{key,week:keys().weekly,days:alDays(),chars:state.chars.map(c=>({name:c.name,ocid:c.ocid||'',lim:wLim(c),items:(c.weekly||[]).map(it=>({b:bKey(it),done:!!c.done.weekly[it.id]}))}))}:null).catch(()=>{})}
 async function bgSetup(){let on=false;
  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
   if(r&&r.periodicSync){
@@ -529,8 +529,14 @@ function renderMoney(){const c=cur(),el=document.getElementById('money');
  const[wd,wn]=progress(c,'weekly'),[md,mn]=progress(c,'monthly');
  el.innerHTML=mbox('주간 보스 수익',wg,wa,wd+'/'+wn)+(mn?mbox('월간 보스 수익',mg,ma,md+'/'+mn):'')}
 function listOf(c,k){return k.startsWith('plan:')?(c.plans.find(p=>p.id===k.slice(5))||{steps:[]}).steps:c[k]}
+// 같은 보스는 한 주(월간은 한 달)에 한 난이도만 잡을 수 있음. 한 난이도를 체크하면 나머지는 지우지 않고 숨기기만 하고,
+// 저장값이 아니라 체크 상태로 그때그때 계산하므로 체크를 풀거나 초기화되면 저절로 다시 보임
+const bKey=it=>pb(it.t).b||it.id;
+const hiddenIds=(c,k)=>{const l=c[k]||[],d=c.done[k]||{},got=new Set(l.filter(it=>d[it.id]).map(bKey));return new Set(l.filter(it=>!d[it.id]&&got.has(bKey(it))).map(it=>it.id))};
+// 보스 하나를 한 번만 셈: 잡았으면 잡은 난이도의 값, 아직이면 목록에 있는 난이도 중 가장 비싼 값
+const bossG=(c,k)=>{const m=new Map(),d=c.done[k]||{};for(const it of c[k]||[]){const b=bKey(it),g=m.get(b)||{d:0,got:0,top:0},v=share(it);if(d[it.id]){g.d=1;g.got=Math.max(g.got,v)}g.top=Math.max(g.top,v);m.set(b,g)}return[...m.values()]};
 const isDone=(c,k,it)=>k.startsWith('plan:')?!!it.done:!!c.done[k][it.id];
-function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}const l=listOf(c,k),dn=l.filter(it=>isDone(c,k,it)).length;if(k==='weekly'){const L=wLim(c);return[Math.min(dn,L),Math.min(l.length,L)]}return[dn,l.length]}
+function progress(c,k){if(k==='boss'){const a=progress(c,'weekly'),b=progress(c,'monthly');return[a[0]+b[0],a[1]+b[1]]}if(isBoss(k)){const g=bossG(c,k),a=g.filter(x=>x.d).length,L=k==='weekly'?wLim(c):1/0;return[Math.min(a,L),Math.min(g.length,L)]}const l=listOf(c,k);return[l.filter(it=>isDone(c,k,it)).length,l.length]}
 
 const catOptions=k=>{const g={};CAT.forEach((x,i)=>{if(x.m!==(k==='monthly'))return;(g[x.b]=g[x.b]||[]).push(i)});
  const top=is=>Math.max(...is.map(i=>CAT[i].p));
@@ -736,6 +742,61 @@ function growTab(c){const linked=state.chars.some(x=>x.ocid);
  if(c.ocid)h+=symTab(c)||`<section class="panel"><h3>심볼</h3><p class="note">${gFail.has(c.ocid+'|sym')?'심볼 정보를 불러오지 못했어요.':'심볼 정보를 불러오는 중이에요…'}</p></section>`;
  return h+histPanel(c)}
 
+// ---- 썬데이 메이플: 넥슨 Open API의 진행 중 이벤트 공지에서 찾아, 실제 공개 시각부터 그 주 일요일 끝까지 보여줌 ----
+// 끝난 공지는 API에서 사라지므로 마지막으로 본 공지를 기기에 따로 저장(mhw-sunday). 숙제 기록과는 섞지 않음
+const LS_SUN='mhw-sunday',SUN_OLD=10*6e4,sunBad=new Set();let sun={at:0,n:null,seen:0},sunErr='',sunBusy=false,sunTry=0,sunT=null;
+const kstMs=t=>{t=String(t||'');return Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(t)?t:t+(t.length===10?'T00:00':'')+'+09:00')};
+// 이벤트 시작일(없으면 공개일)이 든 주의 일요일 23:59:59.999 (한국 시간)
+const sunEnd=n=>{const b=[n.start,n.date].map(kstMs).find(Number.isFinite);if(b==null)return NaN;const d=new Date(b+9*36e5);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+(7-d.getUTCDay())%7+1)-9*36e5-1};
+const nxUrl=(u,re)=>{try{const x=new URL(u);return x.protocol==='https:'&&re.test(x.hostname)?x.href:''}catch{return''}};
+// 본문 HTML은 화면에 넣지 않음. 실행되지 않는 별도 문서로 읽어서 넥슨 이미지 주소와 글자만 꺼내 씀
+function sunParse(h){const d=new DOMParser().parseFromString(String(h||''),'text/html');d.querySelectorAll('script,style,noscript,template,iframe,object,embed,svg').forEach(e=>e.remove());
+ const imgs=[...new Set([...d.querySelectorAll('img')].map(i=>nxUrl(i.getAttribute('src'),/(^|\.)nexon\.com$/)).filter(Boolean))].slice(0,20);
+ d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6').forEach(e=>e.append('\n'));
+ const text=[...new Set(d.body.textContent.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean))].slice(0,200).map(x=>x.slice(0,500));return{imgs,text}}
+const sunClean=n=>{if(!n||typeof n!=='object'||!Number.isFinite(+n.id))return null;const o={id:+n.id,title:String(n.title||''),url:nxUrl(n.url,/^maplestory\.nexon\.com$/)||'https://maplestory.nexon.com/News/Event/'+ +n.id,date:String(n.date||''),start:String(n.start||''),end:String(n.end||''),body:!!n.body,
+  imgs:(Array.isArray(n.imgs)?n.imgs:[]).map(u=>nxUrl(u,/(^|\.)nexon\.com$/)).filter(Boolean),text:(Array.isArray(n.text)?n.text:[]).map(String)};return Number.isFinite(kstMs(o.date))&&Number.isFinite(sunEnd(o))?o:null};
+try{const r=JSON.parse(localStorage.getItem(LS_SUN)||'null');if(r&&typeof r==='object')sun={at:+r.at||0,n:sunClean(r.n),seen:+r.seen||0}}catch{}
+const sunSave=()=>{try{localStorage.setItem(LS_SUN,JSON.stringify(sun))}catch{}};
+// open 공개 중 / soon 공지는 받았지만 공개 시각 전 / pre 아직 공개 전 / ended 기간 지남 / fail 실패 / load 불러오는 중 / nokey 키 없음
+function sunState(){const t=Date.now(),n=sun.n;if(n&&t>=kstMs(n.date)&&t<=sunEnd(n))return'open';
+ if(!hasKey)return'nokey';if(sunErr)return'fail';if(!sun.at||(sunBusy&&t-sun.at>SUN_OLD))return'load';
+ return n&&t>sunEnd(n)&&t<=sunEnd(n)+3*864e5?'ended':'pre'}
+const sunDraw=()=>{renderTabs();if(tab==='sunday'&&!addingChar)render()};
+// 공개 시각과 종료 시각에 맞춰 화면을 바꿈
+function sunClock(){clearTimeout(sunT);if(!sun.n)return;const t=Date.now(),x=[kstMs(sun.n.date),sunEnd(sun.n)+1].filter(v=>v>t)[0];if(x)sunT=setTimeout(()=>{sunDraw();sunClock();sunKick()},Math.min(x-t+50,36e5))}
+async function sunKick(force){if(sunBusy||!hasKey)return;const t=Date.now();if(!force&&(sunErr?t-sunTry<2*6e4:t-sun.at<SUN_OLD))return;
+ sunBusy=true;sunTry=t;if(force){sunErr='';sunBad.clear();for(const k of[...apiCache.keys()])if(k.includes('/notice-event'))apiCache.delete(k)}
+ if(force||tab==='sunday')sunDraw();
+ try{const r=await api('notice-event',{});if(!r||!Array.isArray(r.event_notice))throw Object.assign(new Error('공지 목록 형식이 달라졌어요'),{code:'NET'});
+  const now=Date.now(),l=r.event_notice.filter(x=>/[썬선]데이메이플/.test(norm(x&&x.title))).map(x=>sunClean({id:x.notice_id,title:x.title,url:x.url,date:x.date,start:x.date_event_start,end:x.date_event_end})).filter(Boolean);
+  const alive=l.filter(x=>sunEnd(x)>=now).sort((a,b)=>(kstMs(a.date)>now)-(kstMs(b.date)>now)||sunEnd(a)-sunEnd(b)||b.id-a.id),past=l.filter(x=>sunEnd(x)<now).sort((a,b)=>sunEnd(b)-sunEnd(a)),old=sun.n;
+  let n=alive[0]||(old&&sunEnd(old)>=now?old:null);// 목록(최근 20개)에서 밀려났어도 아직 기간이면 본문으로 다시 확인
+  if(n){let d=null;try{d=await api('notice-event/detail',{notice_id:n.id})}catch(e){if(!alive.length&&noRec(e))n=null;else{if(old&&old.id===n.id&&old.body)n={...n,body:true,imgs:old.imgs,text:old.text};sun.n=n;throw e}}
+   if(n&&d)n={...n,body:true,...sunParse(d.contents)}}
+  sun.n=n||[past[0],old].filter(x=>x&&sunEnd(x)<now).sort((a,b)=>sunEnd(b)-sunEnd(a))[0]||null;sun.at=Date.now();sunErr=''}
+ catch(e){sunErr=apiErr(e)}
+ sunBusy=false;sunSave();sunClock();sunDraw()}
+document.addEventListener('error',e=>{const u=e.target&&e.target.dataset&&e.target.dataset.sun;if(u&&!sunBad.has(u)){sunBad.add(u);sunDraw()}},true);
+const sunD=(ms,hm)=>{const d=new Date(ms+9*36e5);return`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일(${AL_DN[d.getUTCDay()]})`+(hm?` ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`:'')};
+function sunTab(){const st=sunState(),n=sun.n,link=n?`<a class="btn" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">넥슨 원문 보기</a>`:'<a class="btn" href="https://maplestory.nexon.com/News/Event" target="_blank" rel="noopener noreferrer">넥슨 이벤트 목록 보기</a>';
+ const box=(t,b,x='')=>`<section class="panel" role="status"><h3>${t}</h3><p class="note">${b}</p>${x}</section>`,when=sun.at?`${esc(ago(sun.at))} 확인`:'';
+ let h=`<div class="bar"><h2>썬데이 메이플</h2>${hasKey?`<button class="btn" data-act="sunRf" ${sunBusy?'disabled':''}>${sunBusy?'불러오는 중…':'새로고침'}</button>`:''}</div>`;
+ if(st==='open'){if(sun.seen!==n.id){sun.seen=n.id;sunSave();renderTabs()}
+  const a=kstMs(n.start),b=kstMs(n.end);
+  h+=`<section class="panel"><h3>${esc(n.title)}</h3><p class="note">${Number.isFinite(a)?`혜택 기간 <b>${sunD(a,1)}${Number.isFinite(b)?' ~ '+sunD(b,1):''}</b><br>`:''}${sunD(kstMs(n.date),1)} 공개 · ${sunD(sunEnd(n))} 23:59까지 보여요${when?' · '+when:''}</p>${sunErr?`<p class="warn">새로 불러오지 못했어요: ${esc(sunErr)}${n.body?' (전에 불러온 내용이에요)':''}</p>`:''}`;
+  h+=n.imgs.map((u,i)=>sunBad.has(u)?`<p class="warn" role="alert">혜택 이미지를 불러오지 못했어요. 새로고침하거나 원문에서 확인해 주세요.</p>`:`<img class="sunimg" src="${esc(u)}" data-sun="${esc(u)}" alt="${esc(n.title)} 혜택 안내 이미지${n.imgs.length>1?' '+(i+1):''}" referrerpolicy="no-referrer">`).join('');
+  if(!n.imgs.length&&!n.text.length)h+=`<p class="note">${n.body?'이 공지는 앱에서 바로 보여 줄 수 없어요. 원문에서 확인해 주세요.':sunErr?'':'혜택 내용을 불러오는 중이에요…'}</p>`;
+  const tx=n.text.length?`<ul class="suntx">${n.text.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  if(tx)h+=n.imgs.length?foldHead('suntx','공지에 적힌 글자','')+(fold.suntx?`<p class="note">이미지에 딸린 글자만 모은 거라 순서나 내용이 빠질 수 있어요.</p>${tx}`:''):tx;
+  return h+`<div class="btns">${n.imgs.length?`<a class="btn" href="${esc(n.imgs[0])}" target="_blank" rel="noopener noreferrer">이미지 크게 보기</a>`:''}${link}</div></section>`}
+ const last=n&&Date.now()>sunEnd(n)?`${sunD(sunEnd(n))} 썬데이 메이플`:'';
+ if(st==='nokey')return h+box('API 키가 필요해요','넥슨 Open API로 공지를 불러와요. 캐릭터 탭에서 API 키를 저장해 주세요.',`<div class="btns"><button class="btn pri" data-act="tab" data-id="info">캐릭터 탭으로 가기</button>${link}</div>`);
+ if(st==='load')return h+box('불러오는 중이에요…','넥슨 이벤트 공지를 확인하고 있어요.');
+ if(st==='fail')return h+box('불러오기 실패',`${esc(sunErr)}. 공지가 공개됐는지 확인하지 못했어요.`,`<div class="btns"><button class="btn pri" data-act="sunRf" data-id="again" ${sunBusy?'disabled':''}>다시 시도</button>${link}</div>`);
+ if(st==='ended')return h+box('기간 지남',`${last}은 기간이 지났어요. 다음 공지가 공개되면 여기에 보여요.${when?' · '+when:''}`);
+ return h+box('아직 공개 전',`이번 주 썬데이 메이플 공지가 아직 올라오지 않았어요. 공개되면 여기에 보여요.${when?' · '+when:''}`)}
+
 // 필요한 기록만 차례로 불러옴. 실패한 건 다시 시도하지 않음(새로고침 버튼으로 다시)
 const gFail=new Set();let gRun=false,gStop=0;
 const gHalt=e=>['NO_KEY','NET','OPENAPI00005','OPENAPI00007','OPENAPI00010','OPENAPI00011'].includes(e.code),noRec=e=>['OPENAPI00003','OPENAPI00004'].includes(e.code);// noRec: 그 날짜 기록이 아예 없음
@@ -773,8 +834,7 @@ function planCost(c,p){let m=0,t=0,M=0,T=0;for(const s of p.steps){M+=+s.cm||0;T
 const sel=()=>{const off=new Set(state.sumOff||[]);return state.chars.filter(c=>!off.has(c.id))};
 const wLim=c=>+(c.sched&&c.sched.bossLimit)||12;
 const topSum=(a,n)=>a.sort((x,y)=>y-x).slice(0,n).reduce((x,y)=>x+y,0);
-function moneyOf(c,k){if(k==='weekly'){const L=wLim(c),l=c.weekly||[],d=c.done.weekly||{};return[topSum(l.filter(it=>d[it.id]).map(share),L),topSum(l.map(share),L)]}
- let got=0,all=0;for(const it of c[k]||[]){all+=share(it);if(c.done[k]&&c.done[k][it.id])got+=share(it)}return[got,all]}
+function moneyOf(c,k){const g=bossG(c,k),L=k==='weekly'?wLim(c):1/0;return[topSum(g.filter(x=>x.d).map(x=>x.got),L),topSum(g.map(x=>x.d?x.got:x.top),L)]}
 function planLeft(c){let m=0,t=0;for(const p of c.plans||[])for(const s of p.steps)if(!s.done){m+=+s.cm||0;t+=mins(s)}return[m,t]}
 // 전체 합산: 위에 요약 칸, 아래에 캐릭터별 리스트(한 줄에 이름·처치 수, 아래 줄에 수익) + 합계 줄
 const rate=(a,b)=>b?Math.round(a/b*100):0;
@@ -802,10 +862,10 @@ function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const
  setHTML(document.getElementById('main'),sumTab())}
 const ptSel=(k,it)=>`<select class="pt" aria-label="파티 인원" data-act="party" data-k="${k}" data-id="${it.id}">${[1,2,3,4].concat(+it.n>4?[+it.n]:[]).map(n=>`<option value="${n}" ${(+it.n||1)===n?'selected':''}>${n===1?'솔로':n+'인'}</option>`).join('')}</select>`;
 const askRow=(a,k,id,name)=>ask!==a+'|'+k+'|'+id?'':`<div class="askrow" role="alert"><b>"${esc(name)}" 삭제할까요?</b><button class="btn" data-act="askNo">취소</button><button class="btn red" data-act="${a}" data-k="${k}" data-id="${id}" data-d="ok">삭제</button></div>`;
-function rows(c,k,numbered){const l=listOf(c,k);
+function rows(c,k,numbered){const all=listOf(c,k),hid=isBoss(k)?hiddenIds(c,k):new Set(),l=edit?all:all.filter(it=>!hid.has(it.id));
  if(!l.length&&!edit)return`<p class="empty">항목이 없어요. 목록 편집에서 추가해 보세요.</p>`;
  return`<ul class="list">${l.map((it,i)=>edit?
-  `<li class="row ed"><input class="nm" aria-label="항목 이름" value="${esc(it.t)}" data-act="ren" data-k="${k}" data-id="${it.id}">${isBoss(k)?`<input class="pr" aria-label="결정석 가격" placeholder="가격 (예: 1억 2000만)" value="${it.p?esc(fmt(it.p)):''}" data-act="price" data-k="${k}" data-id="${it.id}">${ptSel(k,it)}`:''}${k.startsWith('plan:')?costInputs(k,it)+itemSel(k,it):''}<button class="ico" data-act="up" data-k="${k}" data-id="${it.id}" aria-label="위로">↑</button><button class="ico" data-act="dn" data-k="${k}" data-id="${it.id}" aria-label="아래로">↓</button><button class="ico" data-act="del" data-k="${k}" data-id="${it.id}" aria-label="삭제">✕</button>${askRow('del',k,it.id,it.t)}</li>`:
+  `<li class="row ed"><input class="nm" aria-label="항목 이름" value="${esc(it.t)}" data-act="ren" data-k="${k}" data-id="${it.id}">${isBoss(k)?`<input class="pr" aria-label="결정석 가격" placeholder="가격 (예: 1억 2000만)" value="${it.p?esc(fmt(it.p)):''}" data-act="price" data-k="${k}" data-id="${it.id}">${ptSel(k,it)}`:''}${k.startsWith('plan:')?costInputs(k,it)+itemSel(k,it):''}<button class="ico" data-act="up" data-k="${k}" data-id="${it.id}" aria-label="위로">↑</button><button class="ico" data-act="dn" data-k="${k}" data-id="${it.id}" aria-label="아래로">↓</button><button class="ico" data-act="del" data-k="${k}" data-id="${it.id}" aria-label="삭제">✕</button>${hid.has(it.id)?`<p class="note hidn">다른 난이도를 잡아서 ${k==='monthly'?'이번 달':'이번 주'} 화면에서는 숨겨 뒀어요.</p>`:''}${askRow('del',k,it.id,it.t)}</li>`:
   `<li class="row ${isDone(c,k,it)?'on':''}${isBoss(k)?' bossrow':''}"><button class="chk" data-act="tog" data-k="${k}" data-id="${it.id}" aria-pressed="${isDone(c,k,it)}">${numbered?`<span class="num">${i+1}</span>`:''}<span class="box"></span>${it.item&&it.item.icon?`<img class="iic" src="${esc(it.item.icon)}" alt="" loading="lazy">`:''}<span class="t">${esc(it.t)}</span>${k.startsWith('plan:')?costTag(it):''}${isBoss(k)&&it.p?`<span class="price" title="결정석 ${esc(fmt(it.p))}">${esc(fmt(share(it)))}</span>`:''}</button>${isBoss(k)?ptSel(k,it):''}</li>`).join('')}</ul>
  ${edit&&isBoss(k)?`<form class="addf" data-k="${k}" data-cat="1"><select class="field" name="c" aria-label="보스 고르기">${catOptions(k)}</select><button class="btn pri">보스 추가</button></form>`:''}
  ${edit?`<form class="addf" data-k="${k}"><input name="t" placeholder="새 항목 이름" aria-label="새 항목"><button class="btn pri">추가</button></form>`:''}`}
@@ -832,6 +892,7 @@ function infoTab(c){const p=c.prof,one=state.chars.length<2;
  h+=alertPanel();
  h+=`<section class="panel">${foldHead('mng','캐릭터 관리')}`;
  if(fold.mng){
+  h+=`<form id="renForm" class="addf" style="margin:0"><label for="renName" style="flex:1 1 100%;min-height:0"><b>캐릭터 이름</b></label><input id="renName" name="n" value="${esc(c.name)}" autocomplete="off" required><button class="btn pri">이름 저장</button></form>`;
   if(c.ocid)h+=`${p?`<p style="margin:0"><span class="note">길드</span> <b>${esc(p.guild||'-')}</b></p>`:''}<div class="bar" style="margin:0"><span>게임 캐릭터와 연결돼 있어요</span><button class="btn" data-act="unlink">연결 해제</button></div>`;
   if(c.ocid&&hasKey)h+=`<div class="part">${accBody(c)}</div>`;
   h+=`<div class="part far"><h3>캐릭터 삭제</h3>${delAsk===c.id&&!one?`<p role="alert" style="margin:0"><b>"${esc(c.name)}" 캐릭터를 삭제할까요?</b> 숙제 목록과 체크도 함께 지워져요.</p><div class="btns"><button class="btn" data-act="delNo">취소</button><button class="btn red" data-act="delChar" data-id="${c.id}" data-d="ok">삭제</button></div>`:`<p class="note">지금 선택한 "${esc(c.name)}" 캐릭터와 숙제 목록을 앱에서 지워요. 지운 직후에는 되돌릴 수 있어요.${one?' 캐릭터가 하나뿐이면 지울 수 없어요.':''}</p><div><button class="btn red" data-act="delAsk" ${one?'disabled':''}>이 캐릭터 삭제</button></div>`}</div>`}
@@ -868,13 +929,13 @@ function setHTML(el,h){const t=document.createElement('template');t.innerHTML=h;
 // 탭 버튼은 한 번만 만들고 그 뒤로는 선택 상태만 바꿈 (다시 만들면 접근성 서비스가 찾아둔 버튼이 사라져 눌러도 반응이 없음)
 function renderTabs(){const box=document.getElementById('tabs');
  if(!box.firstElementChild)box.innerHTML=TABS.map(([k,l,,s])=>`<button type="button" class="tab" role="tab" aria-controls="main" aria-selected="false" aria-label="${l}" data-act="tab" data-id="${k}">${s}</button>`).join('');
- for(const b of box.children){const on=b.dataset.id===tab,v=String(on);b.classList.toggle('on',on);if(b.getAttribute('aria-selected')!==v)b.setAttribute('aria-selected',v)}}
+ for(const b of box.children){const on=b.dataset.id===tab,v=String(on);if(b.dataset.id==='sunday'){const nw=sunState()==='open'&&sun.seen!==sun.n.id,lb='썬데이 메이플'+(nw?' (새 공지)':'');b.classList.toggle('new',nw);if(b.getAttribute('aria-label')!==lb)b.setAttribute('aria-label',lb)}b.classList.toggle('on',on);if(b.getAttribute('aria-selected')!==v)b.setAttribute('aria-selected',v)}}
 function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
  const c=cur();state.cur=c.id;
  setHTML(document.getElementById('chars'),state.chars.map(x=>{const[d,n]=progress(x,'weekly');return`<button class="chip ${x.id===c.id?'on':''}" data-act="pick" data-id="${x.id}" title="${esc(x.name)}"><span class="nmx">${esc(x.name)}</span><small>${d}/${n}</small></button>`}).join('')+`<button class="chip add" data-act="addChar">+ 캐릭터</button>`);
  renderTabs();
  if(tab==='sum'){renderSum();return}
- let d=0,n=0;const t2=tab==='info'||tab==='equip'||tab==='grow'?'boss':tab;
+ let d=0,n=0;const t2=tab==='plans'?'plans':'boss';
  if(t2==='plans')for(const p of c.plans){const[a,b]=progress(c,'plan:'+p.id);d+=a;n+=b}else[d,n]=progress(c,t2==='boss'?'weekly':t2);
  document.getElementById('arc').setAttribute('stroke-dashoffset',n?314.16*(1-d/n):314.16);
  document.getElementById('ringTxt').innerHTML=d+'/'+n+(t2==='boss'?'<small>주간</small>':'');
@@ -887,25 +948,25 @@ function render(){rfBtn();renderWk();adTick();queueMicrotask(growKick);
  const m=document.getElementById('main');
  if(tab==='equip'){setHTML(m,equipTab(c));return}
  if(tab==='grow'){setHTML(m,growTab(c));return}
+ if(tab==='sunday'){setHTML(m,sunTab());queueMicrotask(()=>sunKick());return}
  if(tab==='info'){const ae=document.activeElement,f=ae&&m.contains(ae)&&ae.dataset.act?['act','id','d'].filter(k=>ae.dataset[k]).map(k=>`[data-${k}="${CSS.escape(ae.dataset[k])}"]`).join(''):'';
   setHTML(m,infoSet?setView():infoTab(c));if(f){const e=m.querySelector(f);if(e)e.focus({preventScroll:true})}return}
  let h=`<div class="bar"><h2>${T[1]}</h2><div class="btns">${tab==='boss'?`<button class="btn" data-act="fold" data-id="help" aria-expanded="${!!fold.help}">도움말</button>`:''}<button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div></div>`;
- if(tab==='boss'&&fold.help)h+=`<section class="panel"><p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요. 초기화 전 알림은 캐릭터 탭에서 설정해요.</p><p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p></section>`;
+ if(tab==='boss'&&fold.help)h+=`<section class="panel"><p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 같은 보스의 한 난이도를 체크하면 다른 난이도는 초기화 때까지(월간 보스는 그 달 동안) 숨겨요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요. 초기화 전 알림은 캐릭터 탭에서 설정해요.</p><p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p></section>`;
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
- if(edit)h+=`<div class="panel"><h3>캐릭터 관리</h3><p class="note">이름을 고치거나 잘못 등록된 캐릭터를 지울 수 있어요. 지운 직후에는 되돌리기도 돼요.</p>${state.chars.map(x=>`<div class="ed" style="padding:2px 0"><input class="nm" value="${esc(x.name)}" data-act="charName" data-id="${x.id}" aria-label="캐릭터 이름"><button class="btn danger" data-act="delChar" data-id="${x.id}" ${state.chars.length>1?'':'disabled title="캐릭터가 하나뿐이라 지울 수 없어요"'}>삭제</button>${askRow('delChar','',x.id,x.name)}</div>`).join('')}</div>`;
  if(tab!=='plans')h+=gameBar(c);
  if(tab==='plans'){
   h+=`<p class="note">순서대로 할 일을 적어 두는 곳이에요. 자동으로 초기화되지 않아요.${c.plans.some(p=>p.steps.length&&PLANS.some(q=>q[0]===p.name))?' 처음 들어 있는 두 목록은 예시예요.':''}</p>`;
   h+=c.plans.map(p=>{const[a,b]=progress(c,'plan:'+p.id);return`<section class="plan"><div class="bar">${edit?`<input class="field" value="${esc(p.name)}" data-act="planName" data-id="${p.id}" aria-label="목록 이름">`:`<h3>${esc(p.name)}</h3>`}<span>${a}/${b}</span></div><div class="meter"><i style="width:${b?a/b*100:0}%"></i></div>${planCost(c,p)}${rows(c,'plan:'+p.id,true)}
    ${edit?`<div class="bar"><button class="btn" data-act="clearPlan" data-id="${p.id}">체크 모두 해제</button><button class="btn danger" data-act="delPlan" data-id="${p.id}">목록 삭제</button>${askRow('delPlan','',p.id,p.name)}</div>`:''}</section>`}).join('')||`<p class="empty">아직 계획이 없어요.</p>`;
   h+=`<form class="addf" id="planForm"><input name="t" placeholder="새 체크리스트 이름 (예: 아케인 심볼 순서)" aria-label="새 체크리스트"><button class="btn pri">만들기</button></form>`;
- }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${k==='weekly'&&(c.weekly||[]).length>wLim(c)?` <small class="lim">(목록 ${(c.weekly||[]).length}개 중 비싼 ${wLim(c)}개 기준)</small>`:''}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
+ }else h+=BOSS_K.map(k=>{const[a,b]=progress(c,k),[g,t]=moneyOf(c,k);return`<div class="bar sub"><h3>${k==='weekly'?'주간 보스':'월간 보스'}</h3><span>${a}/${b}${k==='weekly'&&bossG(c,k).length>wLim(c)?` <small class="lim">(목록 ${bossG(c,k).length}개 중 비싼 ${wLim(c)}개 기준)</small>`:''}${t?' · '+esc(fmt(g))+' / '+esc(fmt(t)):''}</span></div>`+rows(c,k,false)}).join('');
  if(tab==='boss'&&c.sched)h+=gameList(c.sched.weekly,'게임 스케줄러 · 주간 콘텐츠');
  setHTML(m,h);
  if(addingChar)m.querySelector('#charForm input').focus();
 }
 function updateReset(){const r=document.getElementById('resetTxt');
- r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'||tab==='equip'?'':'주간 초기화까지 '+untilNext('weekly')}
+ r.textContent=tab==='plans'?'초기화 없이 계속 남아요':tab==='info'||tab==='equip'||tab==='sunday'?'':'주간 초기화까지 '+untilNext('weekly')}
 
 function snap(){undo=JSON.stringify(state)}
 function toast(msg,canUndo){const host=document.getElementById('toastHost');
@@ -938,6 +999,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='alPerm'){Promise.resolve(Notification.requestPermission()).then(bgSetup).finally(render);return}
  if(a==='syncAll'){syncAll(false);return}
  if(a==='growRf'){gFail.clear();gStop=0;run(async()=>{for(const x of state.chars)if(x.ocid)await loadProfile(x);if(c.ocid)await loadSymNow(c)}).then(()=>loadHist(true));return}
+ if(a==='sunRf'){sunKick(true);return}
  if(a==='histRf'){loadHist(false);return}
  if(a==='accList'){run(async()=>{const k0=getKey(),r=await api('character/list',{});if(getKey()!==k0)return;accQ='';accList=[];for(const acc of r.account_list||[])for(const x of acc.character_list||[])accList.push({ocid:x.ocid,name:x.character_name,world:x.world_name,cls:x.character_class,lv:+x.character_level||0});accList.sort((p,q)=>q.lv-p.lv)});return}
  if(a==='linkCur'){run(()=>link(c,id));return}
@@ -975,19 +1037,19 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,c=cur(),
   save();render();return}
  if(!a||!v)return;
  if(a==='ren'){const it=listOf(c,t.dataset.k).find(x=>x.id===t.dataset.id);if(it&&it.t!==v){it.t=v;save()}}
- if(a==='charName'){const x=state.chars.find(y=>y.id===t.dataset.id)||c;if(x.name!==v){x.name=v;save();render()}}
  if(a==='planName'){const p=c.plans.find(x=>x.id===t.dataset.id);if(p&&p.name!==v){p.name=v;save()}}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=cur();sentForm=f;setTimeout(()=>{if(sentForm===f)sentForm=null});
  if(f.id==='keyForm'){const k=f.k.value.trim();if(!k||keyBusy)return;const b=f.querySelector('.btn');keyBusy=true;b.disabled=true;b.textContent='확인 중…';let err=null;
   try{await api('character/list',{},k)}catch(er){err=er}finally{keyBusy=false;b.disabled=false;b.textContent='저장'}
   if(err&&err.code==='OPENAPI00005'){toast('API 키가 올바르지 않아서 저장하지 않았어요.'+(hasKey?' 전에 저장한 키는 그대로예요':''));f.k.focus();return}
-  try{const diff=getKey()!==k;localStorage.setItem(LS_KEY,k);f.k.value='';bgSave();hasKey=true;gFail.clear();gStop=0;
+  try{const diff=getKey()!==k;localStorage.setItem(LS_KEY,k);f.k.value='';bgSave();hasKey=true;gFail.clear();gStop=0;sunTry=0;sunKick();
    if(diff){accList=null;cache.hist={};cache.histWeek=undefined;cache.histErr='';saveCache()}// 강화 내역은 계정 단위라 키가 바뀌면 다시 불러옴
    render();toast(err?'키를 저장했지만 맞는 키인지는 확인하지 못했어요 · '+apiErr(err):'API 키를 확인하고 저장했어요')}catch{toast('키를 저장하지 못했어요')}return}
  if(f.id==='todoForm'){const items=eqList(c),x=items.find(q=>q.slot===eqSel);if(!x)return;const v=f.t.value.trim();if(!v){f.t.focus();return}
   let p=c.plans.find(q=>q.id===f.pl.value);if(!p){p={id:rid(),name:'장비 강화',steps:[]};c.plans.push(p)}todoPlan=p.id;
   p.steps.push({id:rid(),t:x.name+' — '+v,done:false,item:{n:x.name,icon:x.icon,slot:x.slot}});save();render();toast(`'${p.name}'에 추가했어요`);return}
+ if(f.id==='renForm'){const v=f.n.value.trim();if(!v){f.n.focus();return}if(c.name!==v){const o=c.name;snap();c.name=v;save();render();toast(`'${o}' → '${v}' 이름을 바꿨어요`,true)}else toast('지금 이름과 같아요');return}
  if(f.id==='importForm'){sentForm=null;importData(f.j.value);return}
  if(f.dataset.cat){const x=CAT[+f.c.value];if(x){c[f.dataset.k].push({id:rid(),t:x.t,p:x.p});save();render()}return}
  if(f.id==='charForm'){const n=f.n.value.trim(),copy=f.copy.checked;if(!n||addBusy)return;
@@ -1038,7 +1100,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  const c=cur();
  if(hasKey&&c.ocid&&tab==='equip'){if(eqStale(c))run(()=>loadEquip(c));else eqAuto(c)}
  if(hasKey&&c.ocid){if(!c.prof||Date.now()-c.prof.at>6*36e5)loadProfile(c).then(render).catch(()=>{})}
- rfBtn();await syncAll(true);wkCheck();
+ rfBtn();sunClock();if(tab==='sunday')sunKick();await syncAll(true);wkCheck();sunKick();
 })();
 setInterval(()=>{pull(!edit);if(applyResets()){save();if(!edit)render()}updateReset();renderWk();wkCheck()},60000);
 // ---- 뒤로가기(취소) 버튼: 한 번에 앱이 꺼지지 않게 함 ----
@@ -1054,8 +1116,8 @@ setInterval(()=>{pull(!edit);if(applyResets()){save();if(!edit)render()}updateRe
   if(exitT)return;// 안내 후 2초 안에 또 누르면 그대로 종료됨
   toast('한 번 더 누르면 종료돼요');exitT=setTimeout(()=>{exitT=null;const h=document.getElementById('toastHost');if(h&&h.textContent.includes('한 번 더 누르면'))h.innerHTML='';arm()},2000)});
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull(true);wkCheck()}});
-setInterval(()=>{if(!busy)syncAll(true)},15*6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull(true);wkCheck();sunDraw();sunClock();sunKick()}});
+setInterval(()=>{if(!busy)syncAll(true);sunKick()},15*6e4);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(bgSetup).catch(()=>{});
 }
 </script>

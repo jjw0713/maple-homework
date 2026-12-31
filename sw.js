@@ -1,5 +1,5 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 넥슨 API 응답은 캐시하지 않음.
-const C='mhw-v42',FILES=['./','index.html','about.html','privacy.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const C='mhw-v43',FILES=['./','index.html','about.html','privacy.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mhw-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
@@ -23,7 +23,7 @@ async function weeklyBoss(){const d=new Date(Date.now()+9*36e5),today=d.toISOStr
    for(const b of j.boss_contents||[]){if(b.complete_flag!=='true'||/daily|month|월/i.test(b.cycle||'')||String(b.content_name).includes('검은 마법사')||String(b.content_name).includes('힐데'))continue;// 힐데는 목록에서 뺌
     const n=bn(b.content_name);if(items.some(x=>x.done&&x.b===n))continue;const it=items.find(x=>x.b===n);if(it)it.done=true;else items.push({b:n,done:true})}
    await new Promise(r=>setTimeout(r,220))}catch{f=true}
-  const got=new Set(items.filter(x=>x.done).map(x=>x.b)),dn=items.filter(x=>x.done).length,all=dn+items.filter(x=>!x.done&&!got.has(x.b)).length;
+  const got=new Set(items.filter(x=>x.done).map(x=>x.b)),dn=got.size,all=new Set(items.map(x=>x.b)).size;// 같은 보스는 난이도가 여럿이어도 한 번만 셈
   const a=Math.min(dn,lim),n=Math.min(all,lim);
   if(all)rows.push({t:(a<n?`🔴 ${c.name}  ${a}/${n} · ${n-a}개 남음`:`✅ ${c.name}  ${a}/${n}`)+(f?'  ⚠️ 새로 못 불러옴':''),left:a<n})}
  const left=rows.filter(x=>x.left).length;if(!left||new Date(Date.now()+9*36e5).toISOString().slice(0,10)!==today)return;
