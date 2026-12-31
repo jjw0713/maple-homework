@@ -1,9 +1,10 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 넥슨 API 응답은 캐시하지 않음.
-const C='mhw-v40',FILES=['./','index.html','about.html','privacy.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const C='mhw-v41',FILES=['./','index.html','about.html','privacy.html','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mhw-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
+ const old=()=>caches.open(C).then(c=>c.match(e.request));// 정상 응답만 저장하고, 서버 오류면 저장해 둔 화면을 보여줌
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,cp)));return r}return r.status>=500?old().then(x=>x||r):r}).catch(()=>old().then(x=>x||Response.error())))});
 // ---- 주간보스 알림 (앱이 닫혀 있을 때). 브라우저가 깨워 줄 때만 실행되고, 시각은 브라우저가 정함 ----
 const bgGet=()=>new Promise((ok,no)=>{const q=indexedDB.open('mhw',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);
  q.onsuccess=()=>{const db=q.result,g=db.transaction('kv').objectStore('kv').get('bg');g.onsuccess=()=>{db.close();ok(g.result)};g.onerror=()=>{db.close();no(g.error)}}});
