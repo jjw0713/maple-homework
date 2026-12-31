@@ -97,7 +97,8 @@ main{padding:24px max(5vw,16px) 80px}
 .mbox b{font-size:18px;font-weight:800;color:#f5f6f8;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .mbox .mt{font-size:12.5px;font-weight:500;color:#9aa3ad;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mbar{grid-column:1/-1;display:block;height:3px;border-radius:2px;background:#ffffff1a;margin-top:6px;overflow:hidden}.mbar i{display:block;height:100%;background:#c9d6de;border-radius:2px}
-@media(min-width:601px){.hero>.money{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));max-width:600px}.hero>.money:empty{display:none}}
+@media(min-width:601px){.hero>.money{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:600px}.hero>.money:empty{display:none}.mbox{min-width:0}}
+@media(min-width:601px) and (max-width:1000px){.mbox .pc{display:none}.mbox .mt{grid-column:1/-1}}
 @media(max-width:600px){.hero>.money{grid-column:1/-1;grid-row:auto;margin:2px 0 0!important}.hero>.ring,.hero>.avbox{grid-row:auto}.mbox{flex:1 1 0;min-width:0;padding:6px 10px 7px}.mbox b{font-size:16px}.mbox .mt{grid-column:1/-1;font-size:12px}}
 @keyframes swL{from{opacity:.35;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes swR{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:none}}
