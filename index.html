@@ -203,6 +203,13 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .adwrap{margin-top:28px}.adwrap[hidden]{display:none}.adlbl{color:var(--muted);font-size:11.5px;margin:0 0 4px;text-align:center;letter-spacing:.04em}
 .foot{text-align:center;color:var(--muted);font-size:12.5px;padding:0 16px 32px;margin-top:-48px}.foot a{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sym{background:light-dark(#fff,var(--soft));box-shadow:inset 0 0 0 1px var(--line)}.sym.ok{box-shadow:inset 0 0 0 2px light-dark(#6fb98b,#3f8a5c)}
+.sym .mbar{background:light-dark(#e9edf0,#2c323a)}.sym .mbar>i{background:light-dark(#5b7a8c,#8ea7b6)}.sym.ok .mbar>i{background:light-dark(#4f9a6a,#5fbf80)}.sym .mbar.tot>i{background:light-dark(#c49a2a,#d9b44a)}
+.sym small,.sym small.mc,.sym small.st,.sym small.eta,.sym small.tp,.sym .lv small{color:var(--muted)}.sym small.mc b,.sym .si small.mc b,.sym .si small.eta b,.sym small.tp b{color:var(--ink)}
+.symup,.sym .si small b.symup{color:light-dark(#2f7d4f,#7fcf9a)}
+.xbar::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent calc(25% - 1px),var(--soft) calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(50% - 1px),var(--soft) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px) calc(75% - 1px),var(--soft) calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px))}
+.xtick{position:relative;height:13px;font-size:10.5px;color:var(--muted);margin:-3px 0 2px;font-variant-numeric:tabular-nums}.xtick span{position:absolute;transform:translateX(-50%)}
+.lveta{font-size:13px;margin:2px 0 0;color:var(--ink)}.lveta b{color:light-dark(#2f7d4f,#7fcf9a)}.lveta span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -541,8 +548,8 @@ function growCard(x,s,live,miss){const g=growBetween(s,live);
  const bar=g.lv>0?`<i class="gain" style="left:0;width:${be}%"></i>`:`<i class="base" style="width:${ae}%"></i><i class="gain" style="left:${ae}%;width:${Math.max(0,be-ae)}%"></i>`;
  const cg=cpGain(x,keys().weekly),cpr=cg?' ('+sgn(cg.r,v=>v.toFixed(1)+'%')+')':'';
  return`<div class="gcard"><div class="gh"><b class="nm" title="${esc(x.name)}">${esc(x.name)}</b>${g.lv>0?`<span class="lvup">레벨업 ${g.lv}</span>`:''}<span class="gbadge ${g.ex>0?'gup':''}">${esc(pct(g.ex))}</span></div>
-  <i class="xbar" role="img" aria-label="이번 주 경험치 ${esc(pct(g.ex))}">${bar}</i>
-  <div class="gsub"><span>${g.lv?`Lv.${a.lv} ${a.exp.toFixed(2)}% → Lv.${g.b.lv} ${be.toFixed(2)}%`:`Lv.${g.b.lv} · ${ae.toFixed(2)}% → ${be.toFixed(2)}%`}</span>${!cg?'':`<span title="이번 주 최고 ${esc(fmt(cg.v))}">최고 전투력 <b class="${cg.d>0?'gup':cg.d<0?'gdn':''}">${esc(sgn(cg.d,fmtS))}</b>${esc(cpr)}</span>`}</div></div>`}
+  <i class="xbar" role="img" aria-label="이번 주 경험치 ${esc(pct(g.ex))}">${bar}</i><div class="xtick" aria-hidden="true"><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span></div>
+  <div class="gsub"><span>${g.lv?`Lv.${a.lv} ${a.exp.toFixed(2)}% → Lv.${g.b.lv} ${be.toFixed(2)}%`:`Lv.${g.b.lv} · ${ae.toFixed(2)}% → ${be.toFixed(2)}%`}</span>${!cg?'':`<span title="이번 주 최고 ${esc(fmt(cg.v))}">최고 전투력 <b class="${cg.d>0?'gup':cg.d<0?'gdn':''}">${esc(sgn(cg.d,fmtS))}</b>${esc(cpr)}</span>`}</div>${lvEtaHtml(x)}</div>`}
 function growPanel(){const cs=state.chars.filter(x=>x.ocid),wb=weekBase();
  const at=Math.min(...cs.map(x=>x.prof?x.prof.at:Date.now()));
  return`<section class="panel"><h3>이번 주 성장</h3><p class="note">목요일 0시 초기화 직전 기록과 지금을 비교해요. 레벨이 오르면 경험치 %를 이어서 더해요(80% → 다음 레벨 20%면 +40%). 전투력은 지난주와 이번 주에 본 가장 높은 값끼리 비교해요. ${esc(ago(at))} 기준 · 게임 정보는 평균 15분 늦게 반영돼요.</p>
@@ -555,6 +562,15 @@ function weekChart(title,vals,f,labs){const ok=vals.filter(v=>v!=null),mx=Math.m
   <div class="wch" role="img" aria-label="${esc(title)} 최근 5주: ${esc(vals.map((v,i)=>labs[i]+' '+(v==null?'기록 없음':sgn(v,f))).join(', '))}">${vals.map((v,i)=>{const h=v==null||!mx?0:Math.max(4,Math.round(Math.abs(v)/mx*78));
    return`<div class="col ${v==null?'na':v<0?'neg':''} ${i===vals.length-1?'now':''}"><span class="v">${v==null?'-':esc(sgn(v,f))}</span><i class="bar" style="height:${v==null||!h?3:h}%"></i></div>`}).join('')}</div>
   <div class="wlab">${labs.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
+// 레벨업 예상일: 지난 4주(초기화 기준) 경험치 평균 상승폭으로 다음 레벨까지 남은 % 를 나눠 계산
+function lvEta(x){if(!x.ocid)return null;const L=liveOf(x);if(!L)return null;const wb=weekBase(),m=cache.snap[x.ocid]||{},g=[];
+ for(let i=1;i<=4;i++){const q=growBetween(m[dAdd(wb,-7*i)],m[dAdd(wb,-7*(i-1))]);if(q)g.push(q.ex)}
+ if(g.length<2)return null;const r=g.reduce((t,v)=>t+v,0)/g.length,left=100-(parseFloat(L.exp)||0);
+ if(r<=0)return{lv:+L.lv+1,none:1,n:g.length};const d=Math.max(1,Math.ceil(left/r*7)),e=dAdd(today(),d);
+ return{lv:+L.lv+1,d,e,r,n:g.length}}
+function lvEtaHtml(x){const q=lvEta(x);if(!q)return'';
+ if(q.none)return`<p class="lveta"><span>최근 ${q.n}주 동안 경험치가 오르지 않아서 Lv.${q.lv} 예상일은 못 세요</span></p>`;
+ return`<p class="lveta">Lv.${q.lv}까지 약 <b>${q.d>=14?Math.round(q.d/7)+'주':q.d+'일'}</b> <span>(${q.d>300?q.e.slice(0,4)+'년 ':''}${+q.e.slice(5,7)}월 ${+q.e.slice(8)}일쯤 · 주 평균 +${q.r.toFixed(1)}%)</span></p>`}
 function weeksPanel(c){if(!c.ocid)return'';const wb=weekBase(),m=cache.snap[c.ocid]||{};
  const ws=[4,3,2,1,0].map(i=>{const a=dAdd(wb,-7*i),b=i?dAdd(wb,-7*(i-1)):null;return{lab:i?md(dAdd(a,1))+'~':'이번 주',g:growBetween(m[a],b?m[b]:liveOf(c))}});
  const labs=ws.map(w=>w.lab),ex=ws.map(w=>w.g?w.g.ex:null),cp=[4,3,2,1,0].map(i=>{const q=cpGain(c,dAdd(keys().weekly,-7*i));return q?q.d:null});
@@ -630,7 +646,7 @@ async function growKick(){if(gRun||!hasKey||Date.now()-gStop<3e5)return;const c=
  const symJobs=()=>{for(const d of symDays())if(!(d in(cache.sym[c.ocid]||{})))tryJob(c.ocid+'|s'+d,()=>symAt(c,d))};
  if(c.ocid)snapJob(c,wb);
  if(tab==='grow'){if(c.ocid){if(!(c.equip&&c.equip.sym))tryJob(c.ocid+'|sym',()=>loadSymNow(c));symJobs();for(let i=1;i<=4;i++)snapJob(c,dAdd(wb,-7*i))}
-  for(const x of state.chars)if(x.ocid){snapJob(x,wb);if(!x.prof||Date.now()-x.prof.at>30*6e4)tryJob(x.ocid+'|prof',()=>loadProfile(x))}
+  for(const x of state.chars)if(x.ocid){snapJob(x,wb);for(let i=1;i<=4;i++)snapJob(x,dAdd(wb,-7*i));if(!x.prof||Date.now()-x.prof.at>30*6e4)tryJob(x.ocid+'|prof',()=>loadProfile(x))}
   if(cache.histWeek!==keys().weekly&&!histBusy)jobs.push(()=>loadHist(false))}
  if(tab==='equip'&&c.ocid&&c.equip&&c.equip.sym&&c.equip.sym.length)symJobs();
  // 주간 최고 전투력용 매일 기록 (전투력만, 한 번 불러오면 저장)
