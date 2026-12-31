@@ -235,6 +235,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .srow .cnt{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.srow .cnt small{font-size:13px;color:var(--muted);font-weight:600}
 .srow .r2{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.srow .r2 b{color:var(--ink);font-weight:700;font-size:14px}
 .sline{position:absolute;left:16px;right:16px;bottom:5px;display:block;height:3px;border-radius:2px;background:var(--soft);overflow:hidden}.sline>i{display:block;height:100%;background:var(--slate)}.sline.ok>i{background:light-dark(#4f9a6a,#5fbf80)}
+.revp,.sellp{margin-top:12px}.sellp h4{margin:12px 0 2px;font-size:14px}.sellp .sc{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.sellp .sc small{font-size:13px;color:var(--muted);font-weight:600}.sellp .sc.full{color:light-dark(#2f7d4f,#7fcf9a)}
+.lefts{list-style:none;margin:6px 0 0;padding:0}.lefts li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lefts li:last-child{border-bottom:0}.lefts .no{flex:none;min-width:22px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.lefts .lt{flex:1;min-width:0}.lefts .lt b{display:block;font-size:14.5px;overflow-wrap:anywhere}.lefts .lt small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.lefts .lv{flex:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.lefts .over b,.lefts .over .lv{color:var(--muted);font-weight:600}.btn.more{width:100%;min-height:44px;margin-top:10px}
 .srow.tot{background:var(--soft);border-top:2px solid var(--ink)}.srow.tot .sline{background:var(--line)}
 .chipok{flex:none;align-self:center;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:light-dark(#e3f1e8,#1f3a2a);color:light-dark(#2f7d4f,#7fcf9a)}
 </style>
@@ -268,8 +270,8 @@ const rid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').replace(/[\s()·]/g,'');
 const mk=a=>a.map(t=>PRICE[t]?{id:rid(),t,p:PRICE[t]}:{id:rid(),t});
-// 결정석 판매가: 2026-09-17 패치 기준 (메덕후 정리), 검은 마법사는 2026-10-01부터
-const RAW='자쿰|카오스|404만;피에르|카오스|408만;반반|카오스|407만;블러디퀸|카오스|407만;벨룸|카오스|464만;매그너스|하드|428만;파풀라투스|카오스|655만;스우|노말|835만;스우|하드|4890만;스우|익스트림|5억 4500만;데미안|노말|876만;데미안|하드|4640만;가디언 엔젤 슬라임|노말|1270만;가디언 엔젤 슬라임|카오스|7130만;루시드|이지|1490만;루시드|노말|1780만;루시드|하드|5970만;윌|이지|2050만;윌|노말|2050만;윌|하드|7320만;더스크|노말|2200만;더스크|카오스|6630만;듄켈|노말|2370만;듄켈|하드|8960만;진 힐라|노말|6760만;진 힐라|하드|1억;선택받은 세렌|노말|1억 6700만;선택받은 세렌|하드|3억 200만;선택받은 세렌|익스트림|18억 4000만;감시자 칼로스|이지|2억 3800만;감시자 칼로스|노말|5억 3200만;감시자 칼로스|카오스|12억 3000만;감시자 칼로스|익스트림|41억 400만;최초의 대적자|이지|2억 6100만;최초의 대적자|노말|3억 3200만;최초의 대적자|하드|13억 9000만;최초의 대적자|익스트림|47억 1200만;카링|이지|3억 2000만;카링|노말|5억 7600만;카링|하드|15억 6000만;카링|익스트림|53억 8700만;벨로나|이지|3억 9600만;벨로나|노말|8억 2400만;벨로나|하드|29억 5000만;림보|노말|9억 9500만;림보|하드|23억 8500만;림보|익스트림|0;발드릭스|노말|13억 2000만;발드릭스|하드|30억 7800만;발드릭스|익스트림|0;찬란한 흉성|노말|5억 9300만;찬란한 흉성|하드|26억 7800만;유피테르|노말|15억 6000만;유피테르|하드|48억 4500만;검은 마법사|하드|4억 6500만;검은 마법사|익스트림|56억 8000만';
+// 결정석 판매가: 넥슨 공식 업데이트 공지의 '변경 가격' 표 기준 (2026-06-18 · 09-17 · 10-22). 벨로나 하드는 공지에서 가격을 찾지 못한 값이고, 0은 공지에 가격이 없는 보스
+const RAW='자쿰|카오스|404만;피에르|카오스|408만;반반|카오스|407만;블러디퀸|카오스|407만;벨룸|카오스|464만;매그너스|하드|428만;파풀라투스|카오스|655만;스우|노말|835만;스우|하드|4890만;스우|익스트림|5억 4500만;데미안|노말|875만;데미안|하드|4640만;가디언 엔젤 슬라임|노말|1270만;가디언 엔젤 슬라임|카오스|7130만;루시드|이지|1490만;루시드|노말|1780만;루시드|하드|5970만;윌|이지|1610만;윌|노말|2050만;윌|하드|7320만;더스크|노말|2200만;더스크|카오스|6630만;듄켈|노말|2370만;듄켈|하드|8960만;진 힐라|노말|6760만;진 힐라|하드|1억;선택받은 세렌|노말|1억 6700만;선택받은 세렌|하드|3억 200만;선택받은 세렌|익스트림|18억 4000만;감시자 칼로스|이지|2억 3800만;감시자 칼로스|노말|4억 7900만;감시자 칼로스|카오스|12억 3000만;감시자 칼로스|익스트림|41억 400만;최초의 대적자|이지|2억 6100만;최초의 대적자|노말|5억 3200만;최초의 대적자|하드|13억 9000만;최초의 대적자|익스트림|47억 1200만;카링|이지|3억 2000만;카링|노말|5억 9300만;카링|하드|15억 6000만;카링|익스트림|48억 4500만;벨로나|이지|3억 9600만;벨로나|노말|8억 2400만;벨로나|하드|29억 5000만;림보|노말|9억 9500만;림보|하드|23억 8500만;림보|익스트림|0;발드릭스|노말|13억 2000만;발드릭스|하드|30억 7800만;발드릭스|익스트림|0;찬란한 흉성|노말|5억 7600만;찬란한 흉성|하드|26억 7800만;유피테르|노말|15억 6000만;유피테르|하드|53억 8700만;검은 마법사|하드|4억 6500만;검은 마법사|익스트림|56억 8000만';
 function parseMeso(s){s=String(s).replace(/[,\s]|메소/g,'');const m=s.match(/^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+)?$/);if(!m||!m[0])return 0;return Math.round((+m[1]||0)*1e8+(+m[2]||0)*1e4+(+m[3]||0))}
 function fmt(n){n=Math.floor(n||0);if(!n)return'0';const e=Math.floor(n/1e8),m=Math.floor(n%1e8/1e4);return[e?e+'억':'',m?m+'만':'',!e&&!m?String(n):''].filter(Boolean).join(' ')}
 const CAT=RAW.split(';').map(r=>{const[b,d,p]=r.split('|');return{b,d,t:`${b} (${d})`,p:parseMeso(p),m:b==='검은 마법사'}});
@@ -284,6 +286,11 @@ const ALIAS={'흉성':'찬란한흉성'};
 const bn=s=>{const n=norm(s);return ALIAS[n]||n};
 const pb=t=>{const m=String(t).match(/^(.*?)\s*\(([^()]*)\)\s*$/);return m?{b:bn(m[1]),d:norm(kd(m[2]))}:{b:bn(t),d:''}};
 const catFind=(n,d)=>CAT.find(x=>bn(x.b)===bn(n)&&norm(x.d)===norm(kd(d)));
+// v46까지 잘못 들어 있던 기본 가격. 저장된 값이 이 값과 똑같을 때만 한 번 바꾸고(state.pv), 직접 고친 가격은 그대로 둠
+const PV=1,OLDP={'데미안 (노말)':876e4,'윌 (이지)':205e5,'감시자 칼로스 (노말)':532e6,'최초의 대적자 (노말)':332e6,'카링 (노말)':576e6,'카링 (익스트림)':5387e6,'찬란한 흉성 (노말)':593e6,'유피테르 (하드)':4845e6};
+function fixPrices(s){if(+s.pv>=PV)return s;
+ for(const c of s.chars)for(const it of c.weekly){const q=pb(it.t),x=q.d&&CAT.find(x=>bn(x.b)===q.b&&norm(x.d)===q.d);if(x&&OLDP[x.t]&&it.p===OLDP[x.t])it.p=x.p}
+ s.pv=PV;return s}
 function fillPrices(){let ch=false;
  for(const c of state.chars)for(const k of['weekly','monthly']){const l=c[k]||[];
   for(const it of l){const m=String(it.t).match(/^(.*?)\s*\(([A-Za-z]+)\)\s*$/);
@@ -303,7 +310,7 @@ function adTick(){const w=document.getElementById('adWrap');if(!w)return;const s
  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(AD_CLIENT);document.head.appendChild(sc);
  w.innerHTML=`<p class="adlbl">광고</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(AD_CLIENT)}" data-ad-slot="${esc(AD_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}}
-const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,cpLive:undefined,prof:undefined,sched:undefined,equip:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
+const newChar=(name,from)=>from?{...JSON.parse(JSON.stringify(from)),id:rid(),name,ocid:undefined,cpLive:undefined,prof:undefined,sched:undefined,equip:undefined,rev:undefined,done:{daily:{},weekly:{},monthly:{}},plans:from.plans.map(p=>({id:rid(),name:p.name,steps:p.steps.map(s=>({...s,id:rid(),done:false}))}))}
  :{id:rid(),name,daily:mk(DAILY),weekly:mk(WEEKLY),monthly:mk(MONTHLY),plans:PLANS.map(([n,s])=>({id:rid(),name:n,steps:s.map(t=>({id:rid(),t,done:false}))})),done:{daily:{},weekly:{},monthly:{}},keys:{}};
 
 // KST 기준 초기화: 일일 매일 0시, 주간 보스 목요일 0시, 월간 보스 매월 1일 0시
@@ -346,30 +353,34 @@ function cleanState(s,strict){
   if(o.sched!=null){if(obj(o.sched)){o.sched=nums({...o.sched},['at','bossCount','bossLimit']);for(const k of['daily','weekly','bosses'])if(o.sched[k]!=null)o.sched[k]=Array.isArray(o.sched[k])?o.sched[k].filter(obj).map(g=>nums({...g},['now','max'])):[]}else delete o.sched}
   if(o.equip!=null){if(obj(o.equip)){const e=o.equip=nums({...o.equip},['at','symAt','pno']);const L=v=>Array.isArray(v)?v.filter(obj):[];
     if(e.items!=null)e.items=L(e.items).map(eq);if(e.presets!=null)e.presets=(Array.isArray(e.presets)?e.presets:[]).map(a=>L(a).map(eq));
-    if(e.sym!=null)e.sym=L(e.sym).map(x=>nums({...x,n:str(x.n),icon:https(x.icon)},['lv','max','force','cur','need']))}else delete o.equip}
+    if(e.sym!=null)e.sym=L(e.sym).map(x=>{const y=nums({...x,n:str(x.n),g:str(x.g)||'아케인',icon:https(x.icon)},['lv','max','force','cur','need']);if(y.n==='울티마 폴리스'&&y.g==='아케인'){y.g='프라임 어센틱';y.max=11}return y})}else delete o.equip}
+  if(o.rev!=null){const q={};if(obj(o.rev))for(const k of Object.keys(o.rev))if(/^\d{4}-\d\d-\d\d$/.test(k)&&obj(o.rev[k]))q[k]={g:Math.max(0,num(o.rev[k].g)),d:Math.max(0,num(o.rev[k].d))};o.rev=q}
   if(o.cpLive!=null){const q={};if(obj(o.cpLive))for(const k of Object.keys(o.cpLive))if(num(o.cpLive[k]))q[k]=num(o.cpLive[k]);o.cpLive=q}
   return o});
  if(!chars.length)bad();
  const out={...s,chars};out.cur=ids[str(s.cur)]||chars[0].id;
  if(s.sumOff!=null)out.sumOff=Array.isArray(s.sumOff)?s.sumOff.map(v=>ids[str(v)]).filter(Boolean):[];
- return out}
+ return fixPrices(out)}
 // 가져오기: 화면까지 문제없이 그려진 뒤에만 저장하고, 하나라도 실패하면 원래 데이터로 되돌림
 function importData(text){const prev=JSON.stringify(state),was=showImport;
  try{state=cleanState(JSON.parse(text),true);applyResets();fillPrices();showImport=false;render()}
  catch{state=JSON.parse(prev);showImport=was;render();const ta=document.querySelector('#importForm textarea');if(ta)ta.value=text;toast('데이터 형식이 맞지 않아서 가져오지 않았어요. 기존 기록은 그대로예요');return}
  undo=prev;save();toast('가져왔어요',true)}
 
-let state={v:1,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,ask='',fold={},accQ='';
+let state={v:1,pv:PV,cur:null,chars:[newChar('내 캐릭터')]},tab='daily',edit=false,addingChar=false,addMiss=null,addBusy=false,undo=null,hasKey=false,accList=null,busy=false,showImport=false,infoSet=false,delAsk=null,ask='',fold={},accQ='';
 try{tab=localStorage.getItem('mhw-tab')||'boss'}catch{}
 if(!TABS.some(t=>t[0]===tab))tab='boss';
 const cur=()=>state.chars.find(c=>c.id===state.cur)||state.chars[0];
 
 // 시즌 보스 힐데는 목록에 두지 않음(사용자 요청): 불러오기로 추가하지 않고, 이미 있던 항목은 지움
 const isHilde=n=>/힐데/.test(norm(n));
+// 주간 초기화로 체크를 비우기 직전에 그 주 수익을 캐릭터에 남겨 둠 {주 시작 목요일:{g:번 메소,d:잡은 수}} (최근 2년)
+function recWeek(c,w){if(!Array.isArray(c.weekly)||!c.weekly.length||!/^\d{4}-\d\d-\d\d$/.test(w))return;
+ const r={...c.rev,[w]:{g:Math.round(moneyOf(c,'weekly')[0]),d:progress(c,'weekly')[0]}},ks=Object.keys(r).sort();for(const k of ks.slice(0,-104))delete r[k];c.rev=r}
 function applyResets(){const k=keys();let changed=false;
  for(const c of state.chars){c.keys=c.keys||{};c.done=c.done||{daily:{},weekly:{},monthly:{}};
   for(const t of ['weekly','monthly'])if(Array.isArray(c[t])&&c[t].some(it=>isHilde(it.t))){c[t]=c[t].filter(it=>{if(!isHilde(it.t))return true;if(c.done[t])delete c.done[t][it.id];return false});changed=true}
-  for(const t of ['daily','weekly','monthly'])if(c.keys[t]!==k[t]){if(c.keys[t])c.done[t]={};c.keys[t]=k[t];changed=true}}
+  for(const t of ['daily','weekly','monthly'])if(c.keys[t]!==k[t]){if(t==='weekly'&&c.keys[t]&&c.keys[t]<k[t])recWeek(c,c.keys[t]);if(c.keys[t])c.done[t]={};c.keys[t]=k[t];changed=true}}
  return changed}
 
 // ---- 로컬 서버와 통신 ----
@@ -518,7 +529,8 @@ async function loadProfile(c){const o=c.ocid;if(!o)return;
   img:/^https:\/\//.test(b.character_image||'')?b.character_image:'',cp:cp?+cp.stat_value:0};
  cpSeen(c,c.prof.cp);save()}
 const icU=u=>/^https:\/\//.test(u||'')?u:'';
-const symGrp=n=>/^그랜드/.test(n)?'그랜드 어센틱':/^어센틱/.test(n)?'어센틱':'아케인';
+// '프라임 어센틱심볼 : 울티마 폴리스' → 프라임 어센틱. 앞으로 새 종류가 나와도 앞 이름 그대로 묶음
+const symGrp=n=>n.includes(':')?n.split(':')[0].replace('심볼','').trim()||'아케인':'아케인';
 function parseSym(q){return(q&&q.symbol||[]).map(x=>{const n=x.symbol_name||'',g=symGrp(n);
   const st=['str','dex','int','luk'].map(k=>+x['symbol_'+k]||0).reduce((a,b)=>a+b,0),hp=+x.symbol_hp||0;
   return{n:n.split(':').pop().trim(),g,icon:icU(x.symbol_icon),lv:+x.symbol_level||0,max:g==='아케인'?20:11,force:+x.symbol_force||0,cur:+x.symbol_growth_count||0,need:+x.symbol_require_growth_count||0,
@@ -604,9 +616,9 @@ function symTo(x){let L=x.lv,g=x.cur,n=x.need;while(L<x.max&&n&&g>=n){g-=n;L++;n
 const SYMCOST={'소멸의 여로':[679,861,1162,1582,2142,2828,3654,4620,5726,6993,8407,9982,11718,13615,15694,17941,20370,22981,25774],'츄츄 아일랜드':[847,1071,1442,1960,2646,3486,4494,5670,7014,8547,10255,12152,14238,16513,18998,21679,24570,27671,30982],'레헬른':[1015,1281,1722,2338,3150,4144,5334,6720,8302,10101,12103,14322,16758,19411,22302,25417,28770,32361,36190],'아르카나':[1183,1491,2002,2716,3654,4802,6174,7770,9590,11655,13951,16492,19278,22309,25606,29155,32970,37051,41398],'모라스':[1351,1701,2282,3094,4158,5460,7014,8820,10878,13209,15799,18662,21798,25207,28910,32893,37170,41741,46606],'에스페라':[1519,1911,2562,3472,4662,6118,7854,9870,12166,14763,17647,20832,24318,28105,32214,36631,41370,46431,51814],'세르니움':[36500,91200,160700,241900,331500,426200,522900,618200,709000,792000],'아르크스':[41700,104800,186100,282200,390000,506100,627400,750700,872600,990000],'오디움':[46900,118500,211500,322500,448500,586000,732000,883200,1036200,1188000],'도원경':[52200,132200,236800,362800,507000,666000,836600,1015600,1199800,1386000],'아르테리아':[57400,145900,262200,403200,565500,745900,941200,1148100,1363500,1584000],'카르시온':[62600,159600,287600,443500,624000,825800,1045800,1280600,1527100,1782000],'탈라하트':[113600,293300,535800,837700,1196000,1607200,2068300,2576000,3126900,3718000],'기어드락':[139700,361700,662700,1039300,1488500,2006800,2591200,3238400,3945000,4708000]};
 const symCost=(x,to)=>{const t=SYMCOST[x.n];if(!t)return null;let m=0;for(let L=x.lv;L<to;L++){if(t[L-1]==null)return null;m+=t[L-1]*1000}return m};
 function symTab(c){const l=(c.equip&&c.equip.sym)||[];if(!l.length)return'';
- const grp=['아케인','어센틱','그랜드 어센틱'].map(g=>[g,l.filter(x=>x.g===g)]).filter(([,a])=>a.length);
+ const grp=[...new Set(['아케인','어센틱','그랜드 어센틱','프라임 어센틱',...l.map(x=>x.g)])].map(g=>[g,l.filter(x=>x.g===g)]).filter(([,a])=>a.length);
  return`<section class="panel symp"><h3>심볼</h3><p class="note">${c.equip.symAt?esc(ago(c.equip.symAt))+' 불러옴 · ':''}강화 비용은 참고값이에요 (아케인은 2026년 9월 17일 30% 인하 반영). 패치로 바뀌면 실제와 다를 수 있어요. 만렙 날짜는 어제까지 7일 동안 모은 성장치의 하루 평균으로 계산해요.</p>${grp.map(([g,a])=>{const f=a.reduce((t,x)=>t+x.force,0),upl=a.filter(x=>x.lv<x.max&&x.need&&x.cur>=x.need),up=upl.length,upm=upl.reduce((t,x)=>t+(symCost(x,symTo(x))||0),0);
-  return`<div class="bar sub"><h3>${g} 심볼</h3><span>${g==='아케인'?'아케인':'어센틱'}포스 ${f.toLocaleString()}${up?` · <b class="symup">레벨업 가능 ${up}개${upm?` · ${esc(fmt(upm))}`:''}</b>`:''}</span></div><div class="symg">${a.map(x=>{const mx=x.lv>=x.max,ok=!mx&&x.need&&x.cur>=x.need,r=mx?100:x.need?Math.min(100,Math.round(x.cur/x.need*100)):0;
+  return`<div class="bar sub"><h3>${esc(g)} 심볼</h3><span>${g==='아케인'?'아케인':'어센틱'}포스 ${f.toLocaleString()}${up?` · <b class="symup">레벨업 가능 ${up}개${upm?` · ${esc(fmt(upm))}`:''}</b>`:''}</span></div><div class="symg">${a.map(x=>{const mx=x.lv>=x.max,ok=!mx&&x.need&&x.cur>=x.need,r=mx?100:x.need?Math.min(100,Math.round(x.cur/x.need*100)):0;
    return`<div class="sym ${mx?'mx':''} ${ok?'ok':''}">${x.icon?`<img src="${esc(x.icon)}" alt="">`:'<span class="ph"></span>'}<div class="si"><b>${esc(x.n)}</b><span class="lv">Lv.${x.lv}<small>/${x.max}</small></span>
     <i class="mbar"><i style="width:${r}%"></i></i><small>${mx?'MAX':ok?`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()} · ${symTo(x)-x.lv>1?`<b class="symup">Lv.${symTo(x)}까지 ${symTo(x)-x.lv}단계 레벨업 가능</b>`:'레벨업 가능'}`:`성장치 ${x.cur.toLocaleString()}/${x.need.toLocaleString()}`}</small>${(()=>{if(mx)return'';const to=ok?symTo(x):x.lv+1,m=symCost(x,to);return m==null?'':`<small class="mc">${ok?(to-x.lv>1?`Lv.${to}까지 비용`:'레벨업 비용'):'다음 레벨 비용'} <b>${esc(fmt(m))}</b></small>`})()}${symProg(x)}${symEta(c,x)}${x.stat||x.rate?`<small class="st">${esc([x.stat,x.rate].filter(Boolean).join(' · '))}</small>`:''}</div></div>`}).join('')}</div>`}).join('')}</section>`}
 // ---- 주간 성장·심볼 진행도·이번 주 강화 내역 ----
@@ -671,7 +683,7 @@ function growPanel(){const cs=state.chars.filter(x=>x.ocid),wb=weekBase();
   <p class="gleg"><span><em class="base"></em>이번 주 시작 때</span><span><em class="gain"></em>이번 주에 오른 만큼</span></p>
   <div class="gcards">${cs.map(x=>growCard(x,(cache.snap[x.ocid]||{})[wb],liveOf(x),snapMiss(x,wb,true))).join('')}</div>${state.chars.length>cs.length?'<p class="note">게임에 연결한 캐릭터만 보여요.</p>':''}</section>`}
 // 최근 5주 막대 그래프: 왼쪽이 오래된 주, 오른쪽 초록 막대가 이번 주(진행 중)
-function weekChart(title,vals,f,labs){const ok=vals.filter(v=>v!=null),mx=Math.max(0,...ok.map(Math.abs)),past=vals.slice(0,-1).filter(v=>v!=null);
+function weekChart(title,vals,f,labs,sgn=(n,f)=>(n>0?'+':n<0?'−':'±')+f(Math.abs(n))){const ok=vals.filter(v=>v!=null),mx=Math.max(0,...ok.map(Math.abs)),past=vals.slice(0,-1).filter(v=>v!=null);
  const avg=past.length?past.reduce((t,v)=>t+v,0)/past.length:null;
  return`<div class="wch-h"><b>${title}</b><span>${avg!=null?`지난 ${past.length}주 평균 ${esc(sgn(avg,f))}`:''}</span></div>
   <div class="wch" role="img" aria-label="${esc(title)} 최근 5주: ${esc(vals.map((v,i)=>labs[i]+' '+(v==null?'기록 없음':sgn(v,f))).join(', '))}">${vals.map((v,i)=>{const h=v==null||!mx?0:Math.max(4,Math.round(Math.abs(v)/mx*78));
@@ -842,6 +854,29 @@ const sline=(r,ok)=>`<i class="sline ${ok?'ok':''}" aria-hidden="true"><i style=
 function sumRow(nm,r,tot){const all=r.wn&&r.wd>=r.wn;
  return`<li class="srow ${tot?'tot':''}"><div class="r1"><b class="nm" title="${esc(nm)}">${esc(nm)}</b>${all&&!tot?'<span class="chipok">다 잡음</span>':''}<span class="cnt ${all?'gup':''}">${r.wd}<small>/${r.wn}</small></span></div>
   <div class="r2"><span>주간 <b>${esc(fmt(r.wg))}</b> / ${esc(fmt(r.wa))}</span>${r.mn?`<span>월간 <b>${esc(fmt(r.mg))}</b> / ${esc(fmt(r.ma))}</span>`:''}${r.pm||r.pt?`<span>계획 ${esc([r.pm?fmt(r.pm):'',r.pt?fmtTime(r.pt):''].filter(Boolean).join(' · '))} 남음</span>`:''}</div>${sline(rate(r.wg,r.wa),all)}</li>`}
+// ---- 주별 수익·주간 판매 한도·남은 보스 ----
+// 결정(주간) 판매 한도: 메이플ID당 90개, 챌린저스·스페셜 월드는 일반 월드와 따로 셈 (2026-11-19 공식 공지)
+const SELL=90,wGroup=c=>{const w=String(c.prof&&c.prof.world||'');return/챌린저스/.test(w)?'챌린저스 월드':/스페셜/.test(w)?'스페셜 월드':'일반 월드'};
+function leftBoss(c){const m=new Map(),hid=hiddenIds(c,'weekly');for(const it of c.weekly||[]){if(c.done.weekly[it.id]||hid.has(it.id))continue;const b=bKey(it),v=share(it),o=m.get(b);if(!o||v>o.v)m.set(b,{t:it.t,v,n:+it.n||1,c:c.name})}
+ return[...m.values()].sort((a,b)=>b.v-a.v).slice(0,Math.max(0,wLim(c)-bossG(c,'weekly').filter(x=>x.d).length))}
+function sellPanel(cs){const G=new Map();
+ for(const c of cs){const k=wGroup(c),g=G.get(k)||{d:0,got:[],left:[]};g.d+=progress(c,'weekly')[0];g.got.push(...bossG(c,'weekly').filter(x=>x.d).map(x=>x.got).sort((a,b)=>b-a).slice(0,wLim(c)));g.left.push(...leftBoss(c));G.set(k,g)}
+ let h='';for(const[k,g]of['일반 월드','챌린저스 월드','스페셜 월드'].filter(k=>G.has(k)).map(k=>[k,G.get(k)])){const all=g.d+g.left.length,room=Math.max(0,SELL-g.d),l=g.left.sort((a,b)=>b.v-a.v),id='left'+k[0],open=fold[id],sh=open?l:l.slice(0,10);
+  if(!all)continue;
+  h+=`<section class="panel sellp"><div class="bar" style="margin:0"><h3>${k} 판매 한도</h3><b class="sc ${g.d>=SELL?'full':''}">${g.d}<small>/${SELL}개</small></b></div><div class="meter"><i style="width:${Math.min(100,g.d/SELL*100)}%"></i></div>
+  <p class="note">${g.d>SELL?`한도보다 ${g.d-SELL}개 더 잡았어요.`:g.d===SELL?'한도를 다 채웠어요.':`${room}개 더 팔 수 있어요.`}${all>SELL?` 목록을 다 잡으면 ${all}개라 ${all-SELL}개는 못 팔아요. 비싼 ${SELL}개만 팔면 <b>${esc(fmt(topSum([...g.got,...l.map(x=>x.v)],SELL)))}</b>이에요.`:''}</p>
+  ${l.length?`<h4>남은 보스 ${l.length}개 · 수익순</h4><ol class="lefts">${sh.map((x,i)=>`<li class="${i>=room?'over':''}"><span class="no">${i+1}</span><span class="lt"><b>${esc(x.t)}</b><small>${esc(x.c)}${x.n>1?` · ${x.n}인`:''}${i>=room?' · 한도 밖':''}</small></span><span class="lv">${x.v?esc(fmt(x.v)):'가격 없음'}</span></li>`).join('')}</ol>${l.length>10?`<button class="btn more" data-act="fold" data-id="${id}" aria-expanded="${!!open}">${open?'10개만 보기':`나머지 ${l.length-10}개 더 보기`}</button>`:''}`:''}</section>`}
+ return h&&h+`<p class="note">한도는 메이플ID 하나에 일주일 ${SELL}개이고, 챌린저스·스페셜 월드는 따로 세요. 실제로 판 개수는 알 수 없어서 위에서 고른 캐릭터가 잡은 주간 보스 수로 세요. 월드를 모르는 캐릭터는 일반 월드로 넣고, 월간 보스는 빼요. 메이플ID가 여러 개면 한 ID의 캐릭터만 골라서 보세요.</p>`}
+const wkName=w=>{const e=dAdd(w,6);return`${+w.slice(5,7)}/${+w.slice(8)}~${+e.slice(5,7)}/${+e.slice(8)}`};
+function revPanel(cs,now,cnt){const w0=keys().weekly,at=w=>{let g=0,d=0,n=0;for(const c of cs){const r=c.rev&&c.rev[w];if(r){g+=r.g;d+=r.d;n++}}return n?{g,d}:null};
+ const ws=[4,3,2,1,0].map(i=>dAdd(w0,-7*i)),vals=ws.map(w=>w===w0?now:(at(w)||{g:null}).g),past=[...new Set(cs.flatMap(c=>Object.keys(c.rev||{})))].filter(w=>w<w0).sort().reverse(),open=fold.rev;
+ let h=`<section class="panel revp"><h3>주별 수익</h3>`;
+ if(!past.length)return h+`<p class="note">이번 주부터 기록해요. 목요일 0시에 초기화될 때 그 주에 체크한 수익이 여기에 쌓이고, 다음 주부터 비교할 수 있어요.</p></section>`;
+ h+=weekChart('주간 보스 수익',vals,fmtS,ws.map(w=>`${+w.slice(5,7)}/${+w.slice(8)}`),(n,f)=>f(n));
+ const row=(w,r,cur)=>{const p=at(dAdd(w,-7)),x=p?r.g-p.g:null;return`<li><span class="lt"><b>${wkName(w)}${cur?' (이번 주)':''}</b><small>${r.d}개 잡음${x==null||cur?'':` · 전주보다 ${esc(x?sgn(x,fmtS):'같음')}`}</small></span><span class="lv">${esc(fmt(r.g))}</span></li>`};
+ h+=`<button class="btn more" data-act="fold" data-id="rev" aria-expanded="${!!open}">${open?'기록 접기':`주별 기록 보기 (${past.length}주)`}</button>`;
+ if(open)h+=`<ol class="lefts">${row(w0,{g:now,d:cnt},1)}${past.map(w=>row(w,at(w))).join('')}</ol>`;
+ return h+`<p class="note">위에서 고른 캐릭터의 주간 보스 수익이에요. 초기화 전에 체크된 만큼만 남고, 나중에 가격이나 파티 인원을 바꿔도 지난 기록은 그대로예요.</p></section>`}
 function sumTab(){const cs=sel();
  let h=`<div class="bar"><h2>전체 합산</h2></div><section class="panel"><h3>합산할 캐릭터</h3><div class="btns">${state.chars.map(c=>`<label class="pick"><input type="checkbox" data-act="sumSel" data-id="${c.id}" ${cs.includes(c)?'checked':''}><span class="pn">${esc(c.name)}</span></label>`).join('')}</div></section>`;
  if(!cs.length)return h+`<p class="empty">합산할 캐릭터를 골라 주세요.</p>`;
@@ -851,6 +886,7 @@ function sumTab(){const cs=sel();
  const left=T.wn-T.wd;
  h+=`<div class="stats sumst"><div class="stat key"><span>이번 주 보스 수익</span><b>${esc(fmt(T.wg))}</b><span>예상 ${esc(fmt(T.wa))} · <em>${rate(T.wg,T.wa)}%</em></span></div><div class="stat"><span>주간 보스 처치</span><b>${T.wd}<small>/${T.wn}</small></b><span class="${T.wn&&!left?'gup':''}">${T.wn&&!left?'모두 잡았어요':left+'개 남음'}</span></div>${T.mn?`<div class="stat"><span>이번 달 월간 보스</span><b>${esc(fmt(T.mg))}</b><span>예상 ${esc(fmt(T.ma))}</span></div>`:''}<div class="stat"><span>성장 계획 남은 메소</span><b>${T.pm?esc(fmt(T.pm)):'-'}</b><span>${T.pm&&T.wa?'주간 보스 수익으로 약 '+Math.ceil(T.pm/T.wa)+'주':T.pt?'남은 시간 '+esc(fmtTime(T.pt)):''}</span></div></div>`;
  h+=`<ul class="list sumlist">${rows.map(r=>sumRow(r.c.name,r)).join('')}${cs.length>1?sumRow(`합계 ${cs.length}명`,T,true):''}</ul>`;
+ h+=revPanel(cs,T.wg,T.wd)+sellPanel(cs);
  h+=`<p class="note">수익은 파티 인원으로 나눈 금액이고, 줄 아래 막대는 예상 수익 중 잡은 비율이에요. 체크를 끈 캐릭터는 합계에서 빠져요.</p>`;
  return h}
 function renderSum(){const cs=sel();let d=0,n=0,g=0,a=0;for(const x of cs){const[p,q]=progress(x,'weekly');d+=p;n+=q;const[u,v]=moneyOf(x,'weekly');g+=u;a+=v}
@@ -951,7 +987,7 @@ function render(){rfBtn();sunDraw();renderWk();adTick();queueMicrotask(growKick)
  if(tab==='info'){const ae=document.activeElement,f=ae&&m.contains(ae)&&ae.dataset.act?['act','id','d'].filter(k=>ae.dataset[k]).map(k=>`[data-${k}="${CSS.escape(ae.dataset[k])}"]`).join(''):'';
   setHTML(m,infoSet?setView():infoTab(c));if(f){const e=m.querySelector(f);if(e)e.focus({preventScroll:true})}return}
  let h=`<div class="bar"><h2>${T[1]}</h2><div class="btns">${tab==='boss'?`<button class="btn" data-act="fold" data-id="help" aria-expanded="${!!fold.help}">도움말</button>`:''}<button class="btn ${edit?'pri':''}" data-act="edit">${edit?'편집 완료':'목록 편집'}</button></div></div>`;
- if(tab==='boss'&&fold.help)h+=`<section class="panel"><p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 같은 보스의 한 난이도를 체크하면 다른 난이도는 초기화 때까지(월간 보스는 그 달 동안) 숨겨요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요. 초기화 전 알림은 캐릭터 탭에서 설정해요.</p><p class="note">결정석 가격은 2026년 9월 17일 패치 기준이에요(검은 마법사는 10월 1일부터). 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p></section>`;
+ if(tab==='boss'&&fold.help)h+=`<section class="panel"><p class="note">주간 보스는 목요일 0시, 월간 보스는 매월 1일 0시에 초기화돼요. 게임에서 잡은 보스는 "게임에서 불러오기"로 자동 체크되고, 목록에 없던 보스는 자동으로 추가돼요. 같은 보스의 한 난이도를 체크하면 다른 난이도는 초기화 때까지(월간 보스는 그 달 동안) 숨겨요. 파티 인원을 고르면 결정석 가격을 나눠서 계산해요. 초기화 전 알림은 캐릭터 탭에서 설정해요.</p><p class="note">결정석 가격은 넥슨 공식 공지 기준이에요(2026년 10월 22일 패치까지 반영). 벨로나 하드는 공지에서 가격을 찾지 못해 참고값이고, 림보·발드릭스 익스트림은 직접 넣어야 해요. 패치로 바뀌면 목록 편집에서 고칠 수 있어요.</p></section>`;
  if(addingChar)h=`<form class="panel" id="charForm"><b>새 캐릭터</b><input class="field" name="n" placeholder="캐릭터 이름" aria-label="캐릭터 이름" value="${addMiss?esc(addMiss.n):''}" required>${addMiss?`<p class="note" role="alert"><b>'${esc(addMiss.n)}' 캐릭터를 찾지 못했어요.</b> 닉네임을 확인해 주세요. 맞게 썼다면 그대로 추가해도 돼요.</p>`:''}<label><input type="checkbox" name="copy" ${addMiss&&!addMiss.copy?'':'checked'}> ${esc(c.name)}의 목록 그대로 복사 (체크는 비워서)</label><div class="bar"><button class="btn" type="button" data-act="cancelChar">취소</button><button class="btn pri">${addMiss?'그래도 추가':'만들기'}</button></div></form>`+h;
  if(tab!=='plans')h+=gameBar(c);
  if(tab==='plans'){
@@ -1091,7 +1127,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  },{passive:true});
 })();
 (async()=>{
- let raw=null;try{raw=localStorage.getItem(LS_STATE);lastRaw=raw;if(raw){const r=JSON.parse(raw);state=cleanState(r,false);
+ let raw=null;try{raw=localStorage.getItem(LS_STATE);lastRaw=raw;if(raw){const r=JSON.parse(raw);state=cleanState(r,false);if(r.pv!==state.pv)save();
    if(!r.chars.every(c=>c&&Array.isArray(c.weekly)))localStorage.setItem('mhw-state-bad',raw)}setSync('이 기기에 저장됨')}
  catch{try{if(raw)localStorage.setItem('mhw-state-bad',raw)}catch{}setSync('저장된 데이터를 읽지 못했어요')}// 못 읽는 원본은 지우지 않고 따로 남겨 둠
  hasKey=!!getKey();alReady=true;
