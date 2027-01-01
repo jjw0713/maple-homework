@@ -275,7 +275,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <footer class="foot"><a href="about.html">소개</a> · <a href="privacy.html">개인정보 처리방침</a> · Data based on NEXON Open API</footer>
 <dialog class="sundlg" id="sunDlg" aria-labelledby="sunTtl"></dialog>
 <div id="toastHost"></div>
-<script src="alert.js"></script>
+<script src="alert.js?v=53"></script>
 <script>
 {
 const rid=()=>Math.random().toString(36).slice(2,9);
@@ -486,9 +486,24 @@ const alDays=()=>Array.isArray(al.days)?al.days:[3];
 const alWindow=()=>{const d=kst();return alDays().includes(d.getUTCDay())&&d.getUTCHours()>=al.h};
 const wkRows=()=>state.chars.map(c=>{const[d,n]=progress(c,'weekly');return{name:c.name,d,n,f:lastSync.failed.has(c.id)}}).filter(x=>x.n).sort((a,b)=>(a.d>=a.n)-(b.d>=b.n));
 const wkLine=x=>`${x.name} ${x.d}/${x.n}`+(x.f?' (새로 못 불러옴)':'');
-// 기기 알림의 글·버튼은 alert.js에서 만듦 (서비스 워커와 같이 씀)
+// 기기 알림의 글·버튼은 alert.js에서 만듦. 서비스 워커에게 맡기고(늘 최신), 답이 없으면 이 화면이 직접 보냄
+const swAsk=(r,m,ms)=>new Promise(ok=>{if(!r||!r.active)return ok(null);const c=new MessageChannel(),t=setTimeout(()=>ok(null),ms);c.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};r.active.postMessage(m,[c.port2])});
+const swReg=async()=>{try{return navigator.serviceWorker&&await navigator.serviceWorker.getRegistration()}catch{}};
+let swChk=0;
+// 새 버전이 있으면 받아서 켜질 때까지 잠깐(최대 5초) 기다림. 오프라인이면 바로 넘어감
+async function swFresh(r){if(!r)return;swChk=Date.now();
+ await Promise.race([new Promise(ok=>setTimeout(ok,5e3)),(async()=>{try{await r.update();const w=r.installing||r.waiting;
+  if(w)await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')ok()};w.addEventListener('statechange',f);f()})}catch{}})()])}
+// 알림 설정 칸의 작은 버전 글자. 알림을 만드는 쪽(서비스 워커)의 버전이고, 화면이 다른 버전이면 같이 적음
+let swV;
+const alVer=()=>{const p=mhwAlert.v;return swV===undefined?`버전 v${p}`:swV===p?`버전 v${p}`:`알림 ${swV?'v'+swV:'이전 버전'} · 화면 v${p} (앱을 완전히 닫았다 다시 열어 주세요)`};
+async function verCheck(){const r=await swReg();if(r&&r.active){const a=await swAsk(r,{mhw:'ver'},3e3);swV=a?a.v:0}else swV=undefined;
+ const el=document.getElementById('alVer');if(el)el.textContent=alVer()}
+if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>verCheck());
+ document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&Date.now()-swChk>6e5){await swFresh(await swReg());verCheck()}})}
 async function wkNotify(rows){if(!('Notification' in window)||Notification.permission!=='granted')return false;
- try{const{title,o}=await mhwAlert.make(rows,Date.now());o.renotify=true;const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+ try{const r=await swReg();await swFresh(r);verCheck();const a=await swAsk(r,{mhw:'alert',rows},4e3);if(a&&a.ok)return true;
+  const{title,o}=await mhwAlert.make(rows,Date.now());o.renotify=true;
   if(r&&r.active)await r.showNotification(title,o);else{delete o.actions;const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close();goBoss()}}return true}catch{return false}}
 // 알림에서 넘어옴: 보스 탭만 보여줌. 기록도, 마지막에 보던 탭 기억도 바꾸지 않음
 function goBoss(){const d=document.getElementById('sunDlg');if(d.open)d.close();if(document.activeElement)document.activeElement.blur();
@@ -521,7 +536,8 @@ function alertPanel(){const p='Notification' in window?Notification.permission:'
   <div role="group" aria-label="알림 요일" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"><label><input type="checkbox" data-act="alD" data-d="all" ${alDays().length===7?'checked':''}> 매일</label>${AL_D.map(d=>`<label><input type="checkbox" data-act="alD" data-d="${d}" ${alDays().includes(d)?'checked':''}> ${AL_DN[d]}</label>`).join('')}</div>
   <label>알림 시각 <select class="field" data-act="alH" aria-label="알림 시각" style="width:auto">${AL_H.map(h=>`<option value="${h}" ${al.h===h?'selected':''}>${h}시</option>`).join('')}</select> (한국 시간)</label>${alDays().length?'':'<p class="note"><b>고른 요일이 없어서 알림이 오지 않아요.</b></p>'}
   <div class="btns">${p==='default'?'<button class="btn pri" data-act="alPerm">기기 알림 허용</button>':''}<button class="btn" data-act="alTest">지금 확인해 보기</button></div>
-  <p class="note">${AL_NOTE()}</p>`:''}</section>`}
+  <p class="note">${AL_NOTE()}</p>
+  <p class="note" id="alVer">${alVer()}</p>`:''}</section>`}
 const IS_WEB=true;
 const AL_NOTE=()=>bgOn?'앱을 닫아 두면 늦거나 안 올 수 있어요.':'앱을 닫아 두면 오지 않고, 다시 열면 알려줘요.';
 // 앱이 닫혀 있을 때 서비스 워커가 쓸 사본(IndexedDB). 백그라운드 확인이 등록된 기기에서만 저장함
@@ -1183,7 +1199,7 @@ setInterval(()=>{pull(!edit);if(applyResets()){save();if(!edit)render()}updateRe
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull(true);wkCheck();sunDraw();sunClock();sunKick()}});
 setInterval(()=>{if(!busy)syncAll(true);sunKick()},15*6e4);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(bgSetup).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{verCheck();return bgSetup()}).catch(()=>{});
 }
 </script>
 </body>
